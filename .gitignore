@@ -2,3 +2,4 @@ apps/videoapp/media_asset/
 /apps/sharepilot/ContentGenerator/VideoGenerator/tools/output/
 /apps/videoapp/output/
 *.mp4
+*.mp4
