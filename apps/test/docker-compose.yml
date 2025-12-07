@@ -1,0 +1,9 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: test-backend-container
+    ports:
+      - "25000:25000"
+    restart: unless-stopped

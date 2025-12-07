@@ -1,0 +1,21 @@
+# Stop the current container
+docker-compose down
+
+# Make sure your main.py has the FIXED load_llm function
+# Use the corrected version I provided that uses "gemini/" not "google/"
+
+# Rebuild and restart
+docker-compose build --no-cache
+docker-compose up
+
+
+docker logs -f enhanced_coding_crew_api
+
+curl -X POST http://localhost:7000/run \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_request": "Create a simple calculator web app",
+    "provider": "google",
+    "model": "gemini-2.5-flash"
+  }'
+  

@@ -1,0 +1,9 @@
+{
+  "id": "dabce950-6a83-4fc2-90f0-e591d6371895",
+  "created_at": 1763754045.8575356,
+  "project_type": "web_app",
+  "files": [
+    "main.py"
+  ],
+  "main_file": "main.py"
+}

@@ -1,0 +1,3 @@
+{
+  "content": "I am unable to assemble the final video. The `Media Asset Collector` tool, which is responsible for downloading, normalizing, and organizing visual assets into a file system and generating an `assets_manifest.json` file, failed with an \"Invalid or incomplete media research output\" error. Without the `assets_manifest.json` path, I cannot proceed with the `Video Assembly Tool` to create the MP4 video and its associated metadata JSON.\n\nTherefore, the requested final MP4 and metadata JSON under `outputs/video/assembly/` cannot be generated at this time."
+}

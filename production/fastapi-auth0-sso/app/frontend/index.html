@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My App - SSO Login</title>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Section -->
+        <div id="login-section" class="section">
+            <h1>Welcome to My App</h1>
+            <p>Single Sign-On across all services</p>
+            <button id="login-btn" class="btn btn-primary">Login with Auth0</button>
+        </div>
+
+        <!-- Dashboard Section (hidden until login) -->
+        <div id="dashboard-section" class="section hidden">
+            <h1>Dashboard</h1>
+            <div class="user-info">
+                <img id="user-picture" src="" alt="Profile" class="avatar">
+                <div>
+                    <h2 id="user-name">User Name</h2>
+                    <p id="user-email">user@example.com</p>
+                    <p id="user-roles">Roles: </p>
+                </div>
+            </div>
+            
+            <div class="services">
+                <h3>Your Services</h3>
+                <div class="service-cards">
+                    <div class="card">
+                        <h4>User Service</h4>
+                        <button onclick="callUserService()" class="btn btn-secondary">Get My Profile</button>
+                        <div id="user-result" class="result"></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h4>File Service</h4>
+                        <button onclick="callFileService()" class="btn btn-secondary">List My Files</button>
+                        <div id="file-result" class="result"></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h4>Billing Service</h4>
+                        <button onclick="callBillingService()" class="btn btn-secondary">Get Billing Info</button>
+                        <div id="billing-result" class="result"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="logout-btn" class="btn btn-danger">Logout</button>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p>Loading...</p>
+        </div>
+    </div>
+
+    <style>
+        * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.section {
+    background: white;
+    border-radius: 10px;
+    padding: 40px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+.hidden {
+    display: none !important;
+}
+
+h1 {
+    color: #333;
+    margin-bottom: 10px;
+    font-size: 2.5em;
+}
+
+h2 {
+    color: #555;
+    margin-bottom: 5px;
+}
+
+h3 {
+    color: #666;
+    margin: 30px 0 20px 0;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 10px;
+}
+
+h4 {
+    color: #444;
+    margin-bottom: 15px;
+}
+
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin: 5px;
+}
+
+.btn-primary {
+    background: #667eea;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #5a6fd8;
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background: #28a745;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #218838;
+    transform: translateY(-2px);
+}
+
+.btn-danger {
+    background: #dc3545;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #c82333;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin: 30px 0;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 3px solid #667eea;
+}
+
+.service-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.card {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+}
+
+.result {
+    margin-top: 15px;
+    padding: 10px;
+    background: white;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    min-height: 50px;
+    text-align: left;
+    font-family: monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+}
+
+.loading {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    z-index: 1000;
+}
+
+.spinner {
+    border: 4px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top: 4px solid white;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 15px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.success {
+    color: #28a745;
+    border-left-color: #28a745;
+}
+
+.error {
+    color: #dc3545;
+    border-left-color: #dc3545;
+}
+
+@media (max-width: 768px) {
+    .service-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .user-info {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .section {
+        padding: 20px;
+        margin: 10px;
+    }
+}
+    </style>
+
+    <!-- Remove Auth0 SDK and use only our custom implementation -->
+    <script>
+    // Auth0 configuration
+const auth0Config = {
+    domain: 'dev-hof35z845ungr3c1.us.auth0.com',
+    clientId: 'aCvqtayyeZ38Bepv9VvhRbdbBECFjKXX',
+    audience: 'https://sharepilot.ng',
+    redirectUri: window.location.origin
+};
+
+// Token storage keys
+const TOKEN_KEY = 'auth0_token';
+const USER_KEY = 'auth0_user';
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    initializeApp();
+    
+    // Add event listeners
+    document.getElementById('login-btn').addEventListener('click', login);
+    document.getElementById('logout-btn').addEventListener('click', logout);
+});
+
+// Initialize the application
+async function initializeApp() {
+    try {
+        // Check for redirect callback
+        const query = window.location.search;
+        if (query.includes('code=') && query.includes('state=')) {
+            await handleRedirectCallback();
+            return;
+        }
+
+        // Check if user is already logged in
+        const token = getStoredToken();
+        const user = getStoredUser();
+        
+        if (token && user) {
+            // Verify token is still valid
+            if (!isTokenExpired(token)) {
+                await showDashboard();
+            } else {
+                // Try to refresh token
+                try {
+                    await refreshToken();
+                } catch (error) {
+                    console.log('Token refresh failed, requiring new login');
+                    clearStoredAuth();
+                    showLogin();
+                }
+            }
+        } else {
+            showLogin();
+        }
+    } catch (error) {
+        console.error('Initialization failed:', error);
+        showLogin();
+    }
+}
+
+// Show login section
+function showLogin() {
+    document.getElementById('login-section').classList.remove('hidden');
+    document.getElementById('dashboard-section').classList.add('hidden');
+}
+
+// Show dashboard section
+async function showDashboard() {
+    try {
+        showLoading(true);
+        
+        const user = getStoredUser();
+        const token = getStoredToken();
+        
+        if (!user || !token) {
+            throw new Error('No user or token found');
+        }
+        
+        // Update UI with user info
+        document.getElementById('user-name').textContent = user.name || 'User';
+        document.getElementById('user-email').textContent = user.email;
+        document.getElementById('user-picture').src = user.picture || '';
+        
+        // Display roles from token
+        const tokenPayload = JSON.parse(atob(token.split('.')[1]));
+        const roles = tokenPayload['https://sharepilot.ng/roles'] || [];
+        document.getElementById('user-roles').textContent = 'Roles: ' + roles.join(', ');
+        
+        // Show dashboard
+        document.getElementById('login-section').classList.add('hidden');
+        document.getElementById('dashboard-section').classList.remove('hidden');
+        
+    } catch (error) {
+        console.error('Failed to show dashboard:', error);
+        alert('Failed to load user information');
+        showLogin();
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Login function - redirect to Auth0
+function login() {
+    const state = generateRandomString();
+    const codeVerifier = generateRandomString();
+    const codeChallenge = base64URLEncode(sha256(codeVerifier));
+    
+    // Store code verifier and state for callback
+    sessionStorage.setItem('auth0_code_verifier', codeVerifier);
+    sessionStorage.setItem('auth0_state', state);
+    
+    const authUrl = new URL(`https://${auth0Config.domain}/authorize`);
+    const params = {
+        client_id: auth0Config.clientId,
+        redirect_uri: auth0Config.redirectUri,
+        audience: auth0Config.audience,
+        response_type: 'code',
+        scope: 'openid profile email',
+        state: state,
+        code_challenge: codeChallenge,
+        code_challenge_method: 'S256'
+    };
+    
+    Object.keys(params).forEach(key => 
+        authUrl.searchParams.append(key, params[key])
+    );
+    
+    window.location.href = authUrl.toString();
+}
+
+// Handle redirect callback from Auth0
+async function handleRedirectCallback() {
+    try {
+        showLoading(true);
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const code = urlParams.get('code');
+        const state = urlParams.get('state');
+        const storedState = sessionStorage.getItem('auth0_state');
+        
+        if (!code) {
+            throw new Error('No authorization code found');
+        }
+        
+        if (state !== storedState) {
+            throw new Error('Invalid state parameter');
+        }
+        
+        // Exchange code for tokens
+        const tokenData = await exchangeCodeForTokens(code);
+        
+        // Store tokens and user info
+        storeToken(tokenData.access_token);
+        storeUser(tokenData.id_token);
+        
+        // Clean up URL and session storage
+        window.history.replaceState({}, document.title, '/');
+        sessionStorage.removeItem('auth0_code_verifier');
+        sessionStorage.removeItem('auth0_state');
+        
+        await showDashboard();
+        
+    } catch (error) {
+        console.error('Callback handling failed:', error);
+        alert('Authentication failed. Please try again.');
+        showLogin();
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Exchange authorization code for tokens
+async function exchangeCodeForTokens(code) {
+    const codeVerifier = sessionStorage.getItem('auth0_code_verifier');
+    
+    if (!codeVerifier) {
+        throw new Error('No code verifier found');
+    }
+    
+    const response = await fetch(`https://${auth0Config.domain}/oauth/token`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            grant_type: 'authorization_code',
+            client_id: auth0Config.clientId,
+            code_verifier: codeVerifier,
+            code: code,
+            redirect_uri: auth0Config.redirectUri
+        })
+    });
+    
+    if (!response.ok) {
+        throw new Error(`Token exchange failed: ${response.status}`);
+    }
+    
+    return await response.json();
+}
+
+// Refresh access token
+async function refreshToken() {
+    // Note: This requires offline_access scope and refresh token
+    // For simplicity, we'll redirect to login when token expires
+    console.log('Token refresh not implemented - redirecting to login');
+    clearStoredAuth();
+    showLogin();
+}
+
+// Logout function
+function logout() {
+    clearStoredAuth();
+    
+    // Redirect to Auth0 logout
+    const logoutUrl = new URL(`https://${auth0Config.domain}/v2/logout`);
+    logoutUrl.searchParams.append('client_id', auth0Config.clientId);
+    logoutUrl.searchParams.append('returnTo', auth0Config.redirectUri);
+    
+    window.location.href = logoutUrl.toString();
+}
+
+// Storage functions
+function storeToken(token) {
+    localStorage.setItem(TOKEN_KEY, token);
+}
+
+function getStoredToken() {
+    return localStorage.getItem(TOKEN_KEY);
+}
+
+function storeUser(idToken) {
+    const payload = JSON.parse(atob(idToken.split('.')[1]));
+    const user = {
+        name: payload.name,
+        email: payload.email,
+        picture: payload.picture,
+        sub: payload.sub
+    };
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+
+function getStoredUser() {
+    const userStr = localStorage.getItem(USER_KEY);
+    return userStr ? JSON.parse(userStr) : null;
+}
+
+function clearStoredAuth() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+}
+
+// Utility functions
+function isTokenExpired(token) {
+    try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const exp = payload.exp * 1000; // Convert to milliseconds
+        return Date.now() >= exp;
+    } catch {
+        return true;
+    }
+}
+
+function generateRandomString() {
+    const array = new Uint8Array(32);
+    crypto.getRandomValues(array);
+    return Array.from(array, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function base64URLEncode(buffer) {
+    return btoa(String.fromCharCode(...new Uint8Array(buffer)))
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=/g, '');
+}
+
+async function sha256(str) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(str);
+    const hash = await crypto.subtle.digest('SHA-256', data);
+    return hash;
+}
+
+// Show/hide loading spinner
+function showLoading(show) {
+    document.getElementById('loading').classList.toggle('hidden', !show);
+}
+
+// API Call functions
+async function callUserService() {
+    await callApi('user-service', 'https://apps.sharepilot.ng/me', 'user-result');
+}
+
+async function callFileService() {
+    await callApi('file-service', '/api/files', 'file-result');
+}
+
+async function callBillingService() {
+    await callApi('billing-service', '/api/billing/invoices', 'billing-result');
+}
+
+// Generic API call function
+async function callApi(service, endpoint, resultElementId) {
+    try {
+        showLoading(true);
+        const resultElement = document.getElementById(resultElementId);
+        resultElement.innerHTML = 'Calling API...';
+        resultElement.className = 'result';
+
+        
+        // Get access token
+        const token = getStoredToken();
+        
+        if (!token) {
+            throw new Error('No access token available');
+        }
+        
+        // Make API call  fetch(`https://${service}.sharepilot.ng${endpoint}
+        const response = await fetch(endpoint, {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+           
+        }
+        
+        const data = await response.json();
+        resultElement.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+        resultElement.classList.add('success');
+        
+    } catch (error) {
+        console.error('API call failed:', error);
+        const resultElement = document.getElementById(resultElementId);
+        resultElement.innerHTML = `Error: ${error.message}`;
+        resultElement.classList.add('error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+{
+  "content": "I am unable to assemble the final video as requested. The `Media Asset Collector` tool, a preceding step in the workflow, failed to produce the `assets_manifest.json` file. This file is a mandatory input for the `Video Assembly Tool` as it contains the paths to all collected visual assets. Without the `assets_manifest.json`, I cannot provide the necessary visual components to generate the MP4 video and its corresponding metadata JSON. Therefore, the task cannot be completed, and the final MP4 and metadata JSON outputs cannot be produced."
+}

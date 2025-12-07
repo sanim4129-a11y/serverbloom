@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResourceMonitor Pro | System Performance Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3a56d4;
+      --secondary: #7209b7;
+      --success: #4cc9f0;
+      --warning: #f72585;
+      --danger: #f94144;
+      --dark: #212529;
+      --light: #f8f9fa;
+      --gray: #6c757d;
+      --card-bg: #ffffff;
+      --body-bg: #f5f7fb;
+      --border-radius: 12px;
+      --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --transition: all 0.3s ease;
+    }
+
+    .dark-mode {
+      --primary: #5a75f0;
+      --primary-dark: #4a65e0;
+      --secondary: #8320c7;
+      --success: #5cd9f5;
+      --warning: #ff3b8d;
+      --danger: #ff5255;
+      --dark: #e9ecef;
+      --light: #343a40;
+      --gray: #adb5bd;
+      --card-bg: #2d3748;
+      --body-bg: #1a202c;
+      --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--body-bg);
+      color: var(--dark);
+      line-height: 1.6;
+      transition: var(--transition);
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      background-color: var(--card-bg);
+      box-shadow: var(--box-shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    .logo i {
+      font-size: 1.8rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--dark);
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      color: var(--dark);
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: var(--transition);
+    }
+
+    .theme-toggle:hover {
+      color: var(--primary);
+    }
+
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border-radius: var(--border-radius);
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background-color: #e03131;
+    }
+
+    .hero {
+      padding: 4rem 0;
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: var(--gray);
+      margin-bottom: 2rem;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      padding: 1.5rem;
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .cpu-icon {
+      background-color: var(--primary);
+    }
+
+    .memory-icon {
+      background-color: var(--secondary);
+    }
+
+    .storage-icon {
+      background-color: var(--success);
+    }
+
+    .network-icon {
+      background-color: var(--warning);
+    }
+
+    .progress-bar {
+      height: 10px;
+      background-color: rgba(0, 0, 0, 0.1);
+      border-radius: 5px;
+      overflow: hidden;
+      margin: 1rem 0;
+    }
+
+    .progress {
+      height: 100%;
+      border-radius: 5px;
+    }
+
+    .cpu-progress {
+      background-color: var(--primary);
+      width: 65%;
+    }
+
+    .memory-progress {
+      background-color: var(--secondary);
+      width: 45%;
+    }
+
+    .storage-progress {
+      background-color: var(--success);
+      width: 75%;
+    }
+
+    .network-progress {
+      background-color: var(--warning);
+      width: 30%;
+    }
+
+    .card-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-label {
+      color: var(--gray);
+      font-size: 0.9rem;
+    }
+
+    .auth-section {
+      background-color: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      padding: 2rem;
+      max-width: 600px;
+      margin: 0 auto 3rem;
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .auth-header h2 {
+      color: var(--dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .auth-header p {
+      color: var(--gray);
+    }
+
+    .auth-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 1.5rem;
+    }
+
+    .status {
+      padding: 1rem;
+      border-radius: var(--border-radius);
+      margin: 1rem 0;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .status-success {
+      background-color: rgba(76, 201, 240, 0.2);
+      color: var(--success);
+    }
+
+    .status-warning {
+      background-color: rgba(247, 37, 133, 0.2);
+      color: var(--warning);
+    }
+
+    .status-error {
+      background-color: rgba(249, 65, 68, 0.2);
+      color: var(--danger);
+    }
+
+    #output {
+      background-color: rgba(0, 0, 0, 0.05);
+      border-radius: var(--border-radius);
+      padding: 1rem;
+      margin-top: 1rem;
+      max-height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-family: monospace;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      background-color: var(--card-bg);
+      padding: 2rem 0;
+      text-align: center;
+      color: var(--gray);
+      margin-top: 3rem;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .footer-links a {
+      color: var(--gray);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .footer-links a:hover {
+      color: var(--primary);
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .nav-links {
+        gap: 1rem;
+      }
+
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+
+      .auth-actions {
+        flex-direction: column;
+      }
+
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav class="navbar">
+        <div class="logo">
+          <i class="fas fa-chart-line"></i>
+          <span>ResourceMonitor Pro</span>
+        </div>
+        <div class="nav-links">
+          <a href="#">Dashboard</a>
+          <a href="#">Analytics</a>
+          <a href="#">Alerts</a>
+          <a href="#">Settings</a>
+        </div>
+        <div class="nav-actions">
+          <button class="theme-toggle" id="themeToggle">
+            <i class="fas fa-moon"></i>
+          </button>
+          <button class="btn btn-outline" onclick="login()">
+            <i class="fas fa-sign-in-alt"></i> Login
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Monitor Your System Resources</h1>
+      <p>Track CPU, memory, storage, and network usage in real-time with our comprehensive monitoring dashboard.</p>
+      <button class="btn btn-primary" onclick="login()">
+        <i class="fas fa-rocket"></i> Get Started
+      </button>
+    </section>
+
+    <section class="dashboard">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">CPU Usage</h3>
+          <div class="card-icon cpu-icon">
+            <i class="fas fa-microchip"></i>
+          </div>
+        </div>
+        <div class="card-value">65%</div>
+        <div class="progress-bar">
+          <div class="progress cpu-progress"></div>
+        </div>
+        <div class="card-label">Average load: 2.4</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Memory</h3>
+          <div class="card-icon memory-icon">
+            <i class="fas fa-memory"></i>
+          </div>
+        </div>
+        <div class="card-value">45%</div>
+        <div class="progress-bar">
+          <div class="progress memory-progress"></div>
+        </div>
+        <div class="card-label">8.2 GB / 16 GB used</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Storage</h3>
+          <div class="card-icon storage-icon">
+            <i class="fas fa-hdd"></i>
+          </div>
+        </div>
+        <div class="card-value">75%</div>
+        <div class="progress-bar">
+          <div class="progress storage-progress"></div>
+        </div>
+        <div class="card-label">750 GB / 1 TB used</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Network</h3>
+          <div class="card-icon network-icon">
+            <i class="fas fa-wifi"></i>
+          </div>
+        </div>
+        <div class="card-value">30%</div>
+        <div class="progress-bar">
+          <div class="progress network-progress"></div>
+        </div>
+        <div class="card-label">125 Mbps / 500 Mbps</div>
+      </div>
+    </section>
+
+    <section class="auth-section">
+      <div class="auth-header">
+        <h2>Authentication</h2>
+        <p>Sign in to access advanced monitoring features</p>
+      </div>
+
+      <div id="status" class="status status-warning">Ready to authenticate</div>
+
+      <div class="auth-actions">
+        <button class="btn btn-primary" onclick="login()">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </button>
+        <button class="btn btn-outline" onclick="callApi()">
+          <i class="fas fa-server"></i> Call API
+        </button>
+        <button class="btn btn-danger" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+
+      <pre id="output"></pre>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Documentation</a>
+        <a href="#">Support</a>
+      </div>
+      <p>&copy; 2023 ResourceMonitor Pro. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // OAuth2 Configuration
+    const domain = "dev-hof35z845ungr3c1.us.auth0.com";
+    const clientId = "eTUTXrD142mB82eZWzOUChOYbQFN2WO6";
+    const audience = "https://sharepilot.ng";
+    const redirectUri = window.location.origin + "/admin";
+
+    let accessToken = localStorage.getItem('access_token');
+    let idToken = localStorage.getItem('id_token');
+
+    // Theme Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const icon = themeToggle.querySelector('i');
+      if (document.body.classList.contains('dark-mode')) {
+        icon.classList.remove('fa-moon');
+        icon.classList.add('fa-sun');
+      } else {
+        icon.classList.remove('fa-sun');
+        icon.classList.add('fa-moon');
+      }
+    });
+
+    // Update status display
+    function updateStatus(message, type) {
+      const statusEl = document.getElementById('status');
+      statusEl.textContent = message;
+      statusEl.className = 'status';
+      
+      if (type === 'success') {
+        statusEl.classList.add('status-success');
+      } else if (type === 'warning') {
+        statusEl.classList.add('status-warning');
+      } else if (type === 'error') {
+        statusEl.classList.add('status-error');
+      }
+    }
+
+    // Login function
+    function login() {
+      // Generate random state for security
+      const state = Math.random().toString(36).substring(2);
+      localStorage.setItem('oauth_state', state);
+      
+      // Build authorization URL
+      const authUrl = new URL(`https://${domain}/authorize`);
+      authUrl.searchParams.set('response_type', 'code');
+      authUrl.searchParams.set('client_id', clientId);
+      authUrl.searchParams.set('redirect_uri', redirectUri);
+      authUrl.searchParams.set('scope', 'openid profile email');
+      authUrl.searchParams.set('audience', audience);
+      authUrl.searchParams.set('state', state);
+      
+      window.location.href = authUrl.toString();
+    }
+
+    // Logout function
+    function logout() {
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('id_token');
+      localStorage.removeItem('oauth_state');
+      accessToken = null;
+      idToken = null;
+      updateStatus('Logged out successfully', 'success');
+      document.getElementById('output').textContent = '';
+    }
+
+    // API call function
+    async function callApi() {
+      if (!accessToken) {
+        updateStatus('Not authenticated. Please login first.', 'error');
+        document.getElementById('output').textContent = 'Not authenticated';
+        return;
+      }
+
+      try {
+        updateStatus('Calling API...', 'warning');
+        const response = await fetch('https://sales.sharepilot.ng/private', {
+          headers: {
+            'Authorization': `Bearer ${accessToken}`
+          }
+        });
+        
+        const data = await response.json();
+        document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+        updateStatus('API call successful', 'success');
+      } catch (error) {
+        document.getElementById('output').textContent = 'API Error: ' + error.message;
+        updateStatus('API call failed: ' + error.message, 'error');
+      }
+    }
+
+    // Handle OAuth callback
+    async function handleCallback() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const code = urlParams.get('code');
+      const state = urlParams.get('state');
+      const savedState = localStorage.getItem('oauth_state');
+
+      if (code && state && state === savedState) {
+        updateStatus('Exchanging code for tokens...', 'warning');
+        
+        try {
+          // Exchange authorization code for tokens
+          const tokenResponse = await fetch(`https://${domain}/oauth/token`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              grant_type: 'authorization_code',
+              client_id: clientId,
+              code: code,
+              redirect_uri: redirectUri
+            })
+          });
+
+          const tokens = await tokenResponse.json();
+          
+          if (tokens.access_token) {
+            accessToken = tokens.access_token;
+            idToken = tokens.id_token;
+            
+            localStorage.setItem('access_token', accessToken);
+            localStorage.setItem('id_token', idToken);
+            localStorage.removeItem('oauth_state');
+            
+            // Clean URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+            updateStatus('Login successful!', 'success');
+          } else {
+            updateStatus('Token exchange failed: ' + tokens.error_description, 'error');
+          }
+        } catch (error) {
+          updateStatus('Token exchange failed: ' + error.message, 'error');
+        }
+      }
+    }
+
+    // Check if we have a callback on page load
+    if (window.location.search.includes('code=')) {
+      handleCallback();
+    } else if (accessToken) {
+      updateStatus('Already logged in', 'success');
+    } else {
+      updateStatus('Ready to authenticate', 'warning');
+    }
+
+    // Simulate resource monitoring updates
+    function updateResourceMetrics() {
+      // In a real app, these would come from an API
+      const cpuValue = Math.floor(Math.random() * 20) + 60; // 60-80%
+      const memoryValue = Math.floor(Math.random() * 15) + 40; // 40-55%
+      const storageValue = Math.floor(Math.random() * 10) + 70; // 70-80%
+      const networkValue = Math.floor(Math.random() * 30) + 20; // 20-50%
+      
+      document.querySelector('.cpu-progress').style.width = `${cpuValue}%`;
+      document.querySelector('.cpu-value').textContent = `${cpuValue}%`;
+      
+      document.querySelector('.memory-progress').style.width = `${memoryValue}%`;
+      document.querySelector('.memory-value').textContent = `${memoryValue}%`;
+      
+      document.querySelector('.storage-progress').style.width = `${storageValue}%`;
+      document.querySelector('.storage-value').textContent = `${storageValue}%`;
+      
+      document.querySelector('.network-progress').style.width = `${networkValue}%`;
+      document.querySelector('.network-value').textContent = `${networkValue}%`;
+    }
+
+    // Update metrics every 5 seconds
+    setInterval(updateResourceMetrics, 5000);
+    
+    // Initialize metrics
+    document.querySelectorAll('.card-value').forEach((el, index) => {
+      const values = ['65%', '45%', '75%', '30%'];
+      el.textContent = values[index];
+      el.classList.add(`${['cpu', 'memory', 'storage', 'network'][index]}-value`);
+    });
+  </script>
+</body>
+</html>

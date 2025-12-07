@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+crewai
+openai
+crewai[google-genai]
+requests
+langchain-openai
+langchain-core

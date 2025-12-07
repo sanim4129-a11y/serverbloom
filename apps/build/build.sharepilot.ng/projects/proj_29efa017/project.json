@@ -1,0 +1,16 @@
+{
+  "project_id": "proj_29efa017",
+  "name": "project_c84c64e6",
+  "description": "create game app with  python",
+  "status": "created",
+  "created_at": 1763348258.322045,
+  "updated_at": 1763348258.322045,
+  "files": [],
+  "requirements": [],
+  "metadata": {
+    "version": "1.0.0",
+    "language": "python",
+    "framework": "standard",
+    "has_dockerfile": false
+  }
+}

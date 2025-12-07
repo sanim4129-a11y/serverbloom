@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+crewai
+openai
+crewai[google-genai]
+google.generativeai
+crewai-tools
+requests
+langchain-openai
+langchain-core
+Jinja2
+python-multipart
+google-generativeai
+langchain-google-genai

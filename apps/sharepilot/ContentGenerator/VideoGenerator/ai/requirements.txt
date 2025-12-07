@@ -1,0 +1,10 @@
+crewai
+crewai-tools
+moviepy
+ffmpeg-python
+pydub
+langchain
+pandas
+requests
+elevenlabs
+google-generativeai

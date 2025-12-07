@@ -1,0 +1,3 @@
+{
+  "content": "The following narration audio files have been successfully generated and saved under `outputs/audio/narration/`:\n\n*   `outputs/audio/narration/introduction_why_awareness_matters.wav`\n*   `outputs/audio/narration/understanding_breast_cancer_the_basics.wav`\n\nThe narration audio files for \"Know Your Body: Self-Exams & Clinical Exams\", \"Professional Screenings: Mammograms\", and \"Call to Action & Conclusion: Be Proactive!\" could not be generated due to a \"quota_exceeded\" error from the Text to Speech services (ElevenLabs and Google TTS)."
+}

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Autonomous Coding Crew - Complete Web App Builder</title>
+    <style>
+        /* Your existing CSS plus new project styles */
+        .project-item {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .project-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .project-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .file-list {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .file-item {
+            padding: 5px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .file-item:last-child {
+            border-bottom: none;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="#" class="logo">
+                    <span class="logo-icon">🚀</span>
+                    <span>Enhanced Coding Crew</span>
+                </a>
+                <div class="nav-links">
+                    <a href="#features">Features</a>
+                    <a href="#webapp-generator">Web App Builder</a>
+                    <a href="#demo">Demo</a>
+                    <a href="#projects-view">Projects</a>
+                    <a href="#api">API</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>AI-Powered Autonomous Coding Crew</h1>
+            <p>Transform your development workflow with our enhanced CrewAI-powered API that designs, implements, tests, and generates complete web applications automatically.</p>
+            <a href="#webapp-generator" class="btn">Build Web App</a>
+            <a href="#projects-view" class="btn btn-secondary">View Projects</a>
+        </div>
+    </section>
+
+    <!-- Your existing sections... -->
+
+    <!-- New Projects View Section -->
+    <section id="projects-view">
+        <div class="container">
+            <div class="section-title">
+                <h2>Generated Projects</h2>
+                <p>View, explore, and download your created applications</p>
+            </div>
+            <div class="demo-section">
+                <button id="refresh-projects" class="btn">Refresh Projects</button>
+                <div id="projects-list" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <!-- Your existing footer -->
+    </footer>
+
+    <script>
+        // Enhanced JavaScript with project viewing
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load projects when page loads
+            loadProjects();
+            
+            // Refresh projects button
+            document.getElementById('refresh-projects').addEventListener('click', loadProjects);
+        });
+
+        async function loadProjects() {
+            try {
+                const response = await fetch('/projects');
+                const data = await response.json();
+                
+                const projectsList = document.getElementById('projects-list');
+                projectsList.innerHTML = '';
+                
+                if (data.projects.length === 0) {
+                    projectsList.innerHTML = '<p>No projects generated yet. Create one using the demo above!</p>';
+                    return;
+                }
+                
+                data.projects.forEach(project => {
+                    const projectDiv = document.createElement('div');
+                    projectDiv.className = 'project-item';
+                    
+                    const statusClass = project.status === 'completed' ? 'status-ready' : 
+                                      project.status === 'running' ? 'status-running' : 'status-error';
+                    
+                    projectDiv.innerHTML = `
+                        <div class="project-header">
+                            <div>
+                                <h3>${project.project_type.toUpperCase()} - ${project.id.slice(0, 8)}...</h3>
+                                <p><strong>Request:</strong> ${project.user_request}</p>
+                                <div class="status-indicator ${statusClass}">
+                                    <span class="status-dot"></span>
+                                    <span>${project.status}</span>
+                                </div>
+                            </div>
+                            <div class="project-actions">
+                                <button class="btn btn-small" onclick="viewProjectFiles('${project.id}')">
+                                    View Files
+                                </button>
+                                <button class="btn btn-small btn-secondary" onclick="downloadProject('${project.id}')">
+                                    Download
+                                </button>
+                            </div>
+                        </div>
+                        <p><strong>Created:</strong> ${new Date(project.created_at * 1000).toLocaleString()}</p>
+                        <p><strong>Files:</strong> ${project.files_count}</p>
+                        <p><strong>Main File:</strong> ${project.main_file || 'N/A'}</p>
+                        <div id="files-${project.id}" class="file-list"></div>
+                    `;
+                    
+                    projectsList.appendChild(projectDiv);
+                });
+            } catch (error) {
+                console.error('Error loading projects:', error);
+                document.getElementById('projects-list').innerHTML = '<p>Error loading projects</p>';
+            }
+        }
+
+        async function viewProjectFiles(projectId) {
+            try {
+                const response = await fetch(`/projects/${projectId}/files`);
+                const data = await response.json();
+                
+                const filesDiv = document.getElementById(`files-${projectId}`);
+                
+                if (data.files.length === 0) {
+                    filesDiv.innerHTML = '<p>No files found for this project.</p>';
+                } else {
+                    filesDiv.innerHTML = `
+                        <h4>Project Files:</h4>
+                        <div class="file-list">
+                            ${data.files.map(file => `
+                                <div class="file-item">
+                                    <strong>${file.path}</strong> 
+                                    <span style="color: #666;">(${file.size} bytes)</span>
+                                    <button class="btn btn-small" onclick="viewFileContent('${projectId}', '${file.path}')">
+                                        View
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div id="file-content-${projectId}" style="margin-top: 10px;"></div>
+                    `;
+                }
+                filesDiv.style.display = 'block';
+            } catch (error) {
+                console.error('Error loading files:', error);
+            }
+        }
+
+        async function viewFileContent(projectId, filePath) {
+            try {
+                const response = await fetch(`/projects/${projectId}/files/${filePath}`);
+                const data = await response.json();
+                
+                const contentDiv = document.getElementById(`file-content-${projectId}`);
+                contentDiv.innerHTML = `
+                    <h5>${filePath}</h5>
+                    <pre style="background: #1e293b; color: white; padding: 15px; border-radius: 5px; overflow-x: auto; max-height: 400px;">${data.content}</pre>
+                `;
+            } catch (error) {
+                console.error('Error loading file content:', error);
+            }
+        }
+
+        function downloadProject(projectId) {
+            window.open(`/projects/${projectId}/download`, '_blank');
+        }
+
+        // Your existing JavaScript functions...
+    </script>
+</body>
+</html>

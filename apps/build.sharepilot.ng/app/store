@@ -1,0 +1,32 @@
+# Stop the current container
+docker-compose down
+
+# Make sure your main.py has the FIXED load_llm function
+# Use the corrected version I provided that uses "gemini/" not "google/"
+
+# Rebuild and restart
+docker-compose build --no-cache
+docker-compose up
+
+
+docker logs -f fastapi-app
+
+curl -X POST http://localhost:7000/run \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_request": "Create a simple calculator web app",
+    "provider": "google",
+    "model": "gemini-2.5-flash"
+  }'
+
+ 
+ # Stop and remove the current container(s)
+docker-compose down
+
+# Build the images
+docker-compose build
+
+# Start the container(s) in detached mode
+docker-compose up -d
+
+docker run -p 25000:25000 test-backend 

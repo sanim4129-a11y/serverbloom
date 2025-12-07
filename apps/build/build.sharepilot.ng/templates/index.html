@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous AI Coder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .status-healthy { color: #10B981; }
+        .status-unhealthy { color: #EF4444; }
+        .status-running { color: #F59E0B; }
+        .status-completed { color: #10B981; }
+        .status-error { color: #EF4444; }
+        .status-queued { color: #6B7280; }
+        
+        .job-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+        
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .provider-badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background-color: #E5E7EB;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="text-center mb-12 fade-in">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-robot text-blue-600 mr-3"></i>
+                Autonomous AI Coder
+            </h1>
+            <p class="text-xl text-gray-600 mb-2">Professional AI-powered coding system with full project lifecycle management</p>
+            <div class="flex justify-center items-center space-x-4 text-sm text-gray-500">
+                <span class="flex items-center">
+                    <i class="fas fa-shield-alt mr-1"></i>
+                    Multi-Provider Support
+                </span>
+                <span class="flex items-center">
+                    <i class="fas fa-code-branch mr-1"></i>
+                    Full Project Management
+                </span>
+                <span class="flex items-center">
+                    <i class="fas fa-rocket mr-1"></i>
+                    Auto Deployment
+                </span>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Coding Job Section -->
+            <div class="bg-white rounded-lg shadow-md p-6 fade-in">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-semibold text-gray-800">
+                        <i class="fas fa-play-circle text-blue-600 mr-2"></i>
+                        Create Coding Job
+                    </h2>
+                    <div id="providerStatus" class="text-sm"></div>
+                </div>
+                
+                <form id="jobForm">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2 font-medium" for="user_request">
+                            <i class="fas fa-terminal mr-1"></i>
+                            Project Requirements
+                        </label>
+                        <textarea 
+                            id="user_request" 
+                            name="user_request"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                            rows="5"
+                            placeholder="Describe the application you want to build...&#10;Example: Create a Flask web application with user authentication, database models, and REST API endpoints"
+                            required
+                        ></textarea>
+                        <div class="text-xs text-gray-500 mt-1">Be specific about features, technologies, and requirements</div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-gray-700 mb-2 font-medium" for="provider">
+                                <i class="fas fa-brain mr-1"></i>
+                                AI Provider
+                            </label>
+                            <select 
+                                id="provider" 
+                                name="provider"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                            >
+                                <option value="openai">OpenAI GPT</option>
+                                <option value="anthropic">Anthropic Claude</option>
+                                <option value="google">Google Gemini</option>
+                                <option value="ollama">Ollama</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2 font-medium" for="model">
+                                <i class="fas fa-cog mr-1"></i>
+                                Model
+                            </label>
+                            <div id="modelSection">
+                                <input 
+                                    type="text" 
+                                    id="model" 
+                                    name="model"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                                    placeholder="gpt-4"
+                                >
+                                <div id="modelSuggestions" class="mt-1 text-sm text-gray-500"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button 
+                        type="submit"
+                        id="submitButton"
+                        class="w-full bg-blue-600 text-white py-3 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all font-medium flex items-center justify-center"
+                    >
+                        <i class="fas fa-bolt mr-2"></i>
+                        Start Coding Job
+                    </button>
+                </form>
+                
+                <div id="jobResult" class="mt-6 hidden fade-in">
+                    <div class="p-4 rounded-md bg-gray-50 border border-gray-200">
+                        <h3 class="font-semibold mb-3 text-gray-800 flex items-center">
+                            <i class="fas fa-tasks mr-2"></i>
+                            Job Status
+                        </h3>
+                        <div id="jobStatus" class="text-sm space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Status Section -->
+            <div class="bg-white rounded-lg shadow-md p-6 fade-in">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6">
+                    <i class="fas fa-chart-bar text-green-600 mr-2"></i>
+                    System Status
+                </h2>
+                
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="text-lg font-medium mb-3 text-gray-700 flex items-center">
+                            <i class="fas fa-heartbeat mr-2"></i>
+                            Health Status
+                        </h3>
+                        <div id="healthStatus" class="p-4 rounded-md bg-gray-50 border border-gray-200">
+                            <div class="animate-pulse">Loading health status...</div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-medium mb-3 text-gray-700 flex items-center">
+                            <i class="fas fa-plug mr-2"></i>
+                            AI Providers
+                        </h3>
+                        <div id="providersStatus" class="space-y-2">
+                            <div class="animate-pulse">Loading provider status...</div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-medium mb-3 text-gray-700 flex items-center">
+                            <i class="fas fa-folder-open mr-2"></i>
+                            Recent Projects
+                        </h3>
+                        <div id="projectsList" class="space-y-2 max-h-40 overflow-y-auto">
+                            <div class="animate-pulse">Loading projects...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Jobs Section -->
+        <div class="bg-white rounded-lg shadow-md p-6 fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-2xl font-semibold text-gray-800">
+                    <i class="fas fa-list-alt text-purple-600 mr-2"></i>
+                    Active Jobs
+                </h2>
+                <button 
+                    id="refreshJobs" 
+                    class="bg-gray-100 text-gray-700 px-3 py-1 rounded-md hover:bg-gray-200 transition-all text-sm flex items-center"
+                >
+                    <i class="fas fa-sync-alt mr-1"></i>
+                    Refresh
+                </button>
+            </div>
+            <div id="activeJobs" class="space-y-3">
+                <div class="text-center py-8 text-gray-500">
+                    <i class="fas fa-inbox text-4xl mb-2"></i>
+                    <p>No active jobs</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Statistics -->
+        <div class="bg-white rounded-lg shadow-md p-6 mt-8 fade-in">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">
+                <i class="fas fa-chart-pie text-orange-600 mr-2"></i>
+                System Statistics
+            </h2>
+            <div id="systemStats" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="text-center p-4 bg-blue-50 rounded-lg">
+                    <div class="text-2xl font-bold text-blue-600" id="statsTotalJobs">0</div>
+                    <div class="text-sm text-gray-600">Total Jobs</div>
+                </div>
+                <div class="text-center p-4 bg-green-50 rounded-lg">
+                    <div class="text-2xl font-bold text-green-600" id="statsCompletedJobs">0</div>
+                    <div class="text-sm text-gray-600">Completed</div>
+                </div>
+                <div class="text-center p-4 bg-red-50 rounded-lg">
+                    <div class="text-2xl font-bold text-red-600" id="statsErrorJobs">0</div>
+                    <div class="text-sm text-gray-600">Errors</div>
+                </div>
+                <div class="text-center p-4 bg-purple-50 rounded-lg">
+                    <div class="text-2xl font-bold text-purple-600" id="statsTotalProjects">0</div>
+                    <div class="text-sm text-gray-600">Projects</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner Template -->
+    <div id="loadingSpinner" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div class="mt-3 text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100">
+                    <i class="fas fa-cog fa-spin text-blue-600 text-xl"></i>
+                </div>
+                <h3 class="text-lg leading-6 font-medium text-gray-900 mt-2">Processing Job</h3>
+                <div class="mt-2 px-7 py-3">
+                    <p class="text-sm text-gray-500" id="loadingMessage">Your coding job is being processed...</p>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 mt-4">
+                        <div id="loadingProgress" class="bg-blue-600 h-2.5 rounded-full progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE = '/api';
+        
+        // Provider models mapping
+        const providerModels = {
+            openai: ['gpt-4', 'gpt-4-turbo-preview', 'gpt-3.5-turbo', 'gpt-3.5-turbo-16k'],
+            anthropic: ['claude-3-opus-20240229', 'claude-3-sonnet-20240229', 'claude-3-haiku-20240307'],
+            google: ['gemini/gemini-2.5-flash', 'gemini/gemini-2.5-pro', 'gemini-1.5-pro'],
+            ollama: ['llama2', 'mistral', 'codellama', 'llama2:13b']
+        };
+
+        // Provider display names
+        const providerNames = {
+            openai: 'OpenAI',
+            anthropic: 'Anthropic',
+            google: 'Google Gemini',
+            ollama: 'Ollama'
+        };
+
+        // Active job polling intervals
+        let pollingIntervals = {};
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            loadHealthStatus();
+            loadProviderStatus();
+            loadProjects();
+            loadActiveJobs();
+            loadSystemStats();
+            
+            // Set up event listeners
+            document.getElementById('refreshJobs').addEventListener('click', loadActiveJobs);
+            document.getElementById('provider').addEventListener('change', handleProviderChange);
+            
+            // Refresh data periodically
+            setInterval(loadHealthStatus, 30000);
+            setInterval(loadActiveJobs, 10000);
+            setInterval(loadSystemStats, 15000);
+        });
+
+        // Form submission handler
+        document.getElementById('jobForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitButton = document.getElementById('submitButton');
+            const originalText = submitButton.innerHTML;
+            
+            // Show loading state
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Starting Job...';
+            submitButton.disabled = true;
+            
+            const formData = new FormData(e.target);
+            const requestData = {
+                user_request: formData.get('user_request'),
+                provider: formData.get('provider'),
+                model: formData.get('model') || providerModels[formData.get('provider')][0]
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}/run`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    showLoadingModal(result.job_id);
+                    showJobResult(result);
+                    loadActiveJobs();
+                } else {
+                    const error = await response.json();
+                    showError(`Failed to submit job: ${error.detail || 'Unknown error'}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Error submitting job. Please check your connection.');
+            } finally {
+                // Restore button state
+                submitButton.innerHTML = originalText;
+                submitButton.disabled = false;
+            }
+        });
+
+        // Handle provider change
+        function handleProviderChange(e) {
+            const provider = e.target.value;
+            const modelInput = document.getElementById('model');
+            const suggestionsDiv = document.getElementById('modelSuggestions');
+            
+            const models = providerModels[provider] || [];
+            if (models.length > 0) {
+                suggestionsDiv.innerHTML = `Suggested: ${models.join(', ')}`;
+                modelInput.placeholder = models[0];
+                modelInput.value = models[0]; // Auto-fill with first suggested model
+            } else {
+                suggestionsDiv.innerHTML = '';
+                modelInput.placeholder = 'Enter model name';
+                modelInput.value = '';
+            }
+        }
+
+        // Show loading modal
+        function showLoadingModal(jobId) {
+            const modal = document.getElementById('loadingSpinner');
+            const progressBar = document.getElementById('loadingProgress');
+            modal.classList.remove('hidden');
+            
+            // Start polling for progress
+            const progressInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`${API_BASE}/status/${jobId}`);
+                    if (response.ok) {
+                        const status = await response.json();
+                        const progress = status.progress || 0;
+                        progressBar.style.width = `${progress}%`;
+                        
+                        if (status.status === 'completed' || status.status === 'error') {
+                            clearInterval(progressInterval);
+                            modal.classList.add('hidden');
+                            loadActiveJobs();
+                            loadProjects();
+                            loadSystemStats();
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error polling progress:', error);
+                }
+            }, 2000);
+        }
+
+        // Show job result
+        function showJobResult(result) {
+            const resultDiv = document.getElementById('jobResult');
+            const statusDiv = document.getElementById('jobStatus');
+            
+            resultDiv.classList.remove('hidden');
+            statusDiv.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <span class="font-medium">Job ID:</span>
+                    <code class="bg-gray-100 px-2 py-1 rounded text-xs">${result.job_id}</code>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="font-medium">Status:</span>
+                    <span class="job-status status-queued">queued</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="font-medium">Provider:</span>
+                    <span class="provider-badge">${providerNames[result.provider] || result.provider}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="font-medium">Model:</span>
+                    <span class="text-sm">${result.model}</span>
+                </div>
+            `;
+        }
+
+        // Load active jobs
+        async function loadActiveJobs() {
+            try {
+                const response = await fetch(`${API_BASE}/jobs?limit=10`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const activeJobsDiv = document.getElementById('activeJobs');
+                    
+                    if (data.jobs.length === 0) {
+                        activeJobsDiv.innerHTML = `
+                            <div class="text-center py-8 text-gray-500">
+                                <i class="fas fa-inbox text-4xl mb-2"></i>
+                                <p>No active jobs</p>
+                            </div>
+                        `;
+                    } else {
+                        activeJobsDiv.innerHTML = data.jobs.map(job => `
+                            <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div class="flex-1">
+                                        <div class="font-medium text-gray-800 truncate" title="${job.user_request}">
+                                            ${job.user_request.substring(0, 60)}${job.user_request.length > 60 ? '...' : ''}
+                                        </div>
+                                        <div class="flex items-center space-x-2 mt-1">
+                                            <span class="job-status status-${job.status}">${job.status}</span>
+                                            <span class="provider-badge">${providerNames[job.provider] || job.provider}</span>
+                                            <span class="text-xs text-gray-500">${new Date(job.created_at * 1000).toLocaleTimeString()}</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        ${job.status === 'running' ? `
+                                            <div class="w-20 bg-gray-200 rounded-full h-2">
+                                                <div class="bg-blue-600 h-2 rounded-full progress-bar" style="width: ${job.progress || 0}%"></div>
+                                            </div>
+                                        ` : ''}
+                                        ${job.status === 'completed' ? `
+                                            <a href="/api/result/${job.job_id}" class="text-blue-600 hover:text-blue-800 text-sm" target="_blank">
+                                                <i class="fas fa-eye mr-1"></i>View
+                                            </a>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                                ${job.progress > 0 ? `
+                                    <div class="text-xs text-gray-500 mt-2">
+                                        Progress: ${job.progress}%
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading active jobs:', error);
+            }
+        }
+
+        // Load health status
+        async function loadHealthStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                if (response.ok) {
+                    const health = await response.json();
+                    const healthDiv = document.getElementById('healthStatus');
+                    
+                    const statusColor = health.status === 'healthy' ? 'status-healthy' : 'status-unhealthy';
+                    healthDiv.innerHTML = `
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-medium">System Status:</span>
+                            <span class="font-semibold ${statusColor}">${health.status.toUpperCase()}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-sm">
+                            <div>Active Jobs: <span class="font-medium">${health.active_jobs}</span></div>
+                            <div>Total Projects: <span class="font-medium">${health.total_projects}</span></div>
+                            <div>Disk Status: <span class="font-medium ${health.disk_status === 'healthy' ? 'status-healthy' : 'status-unhealthy'}">${health.disk_status}</span></div>
+                            <div>Version: <span class="font-medium">v${health.version}</span></div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading health status:', error);
+                document.getElementById('healthStatus').innerHTML = `
+                    <div class="text-red-600">
+                        <i class="fas fa-exclamation-triangle mr-1"></i>
+                        Failed to load health status
+                    </div>
+                `;
+            }
+        }
+
+        // Load provider status
+        async function loadProviderStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/providers`);
+                if (response.ok) {
+                    const providers = await response.json();
+                    const providersDiv = document.getElementById('providersStatus');
+                    
+                    providersDiv.innerHTML = Object.entries(providers.providers).map(([key, provider]) => `
+                        <div class="flex justify-between items-center p-2 border border-gray-200 rounded">
+                            <div class="flex items-center">
+                                <i class="fas fa-${getProviderIcon(key)} mr-2 text-${getProviderColor(key)}"></i>
+                                <span class="font-medium">${providerNames[key] || key}</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-xs ${provider.available ? 'status-healthy' : 'status-unhealthy'}">
+                                    ${provider.available ? 'Available' : 'Unavailable'}
+                                </span>
+                                ${provider.error ? `
+                                    <i class="fas fa-exclamation-circle text-red-500" title="${provider.error}"></i>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading provider status:', error);
+            }
+        }
+
+        // Load projects list
+        async function loadProjects() {
+            try {
+                const response = await fetch(`${API_BASE}/projects`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const projectsList = document.getElementById('projectsList');
+                    
+                    if (data.projects.length === 0) {
+                        projectsList.innerHTML = '<p class="text-gray-500 text-sm">No projects yet.</p>';
+                    } else {
+                        projectsList.innerHTML = data.projects.slice(0, 3).map(project => `
+                            <div class="p-2 border border-gray-200 rounded hover:bg-gray-50 transition-all">
+                                <div class="font-medium text-sm">${project.name}</div>
+                                <div class="flex justify-between items-center text-xs text-gray-600">
+                                    <span class="status-${project.status}">${project.status}</span>
+                                    <span>${new Date(project.created_at * 1000).toLocaleDateString()}</span>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading projects:', error);
+            }
+        }
+
+        // Load system statistics
+        async function loadSystemStats() {
+            try {
+                const response = await fetch(`${API_BASE}/stats`);
+                if (response.ok) {
+                    const stats = await response.json();
+                    
+                    document.getElementById('statsTotalJobs').textContent = stats.jobs.total || Object.values(stats.jobs).reduce((a, b) => a + b, 0);
+                    document.getElementById('statsCompletedJobs').textContent = stats.jobs.completed || 0;
+                    document.getElementById('statsErrorJobs').textContent = stats.jobs.error || 0;
+                    document.getElementById('statsTotalProjects').textContent = stats.projects.total || 0;
+                }
+            } catch (error) {
+                console.error('Error loading system stats:', error);
+            }
+        }
+
+        // Utility functions
+        function getProviderIcon(provider) {
+            const icons = {
+                openai: 'robot',
+                anthropic: 'cloud',
+                google: 'gem',
+                ollama: 'server'
+            };
+            return icons[provider] || 'question';
+        }
+
+        function getProviderColor(provider) {
+            const colors = {
+                openai: 'green-500',
+                anthropic: 'purple-500',
+                google: 'blue-500',
+                ollama: 'orange-500'
+            };
+            return colors[provider] || 'gray-500';
+        }
+
+        function showError(message) {
+            // Simple error notification
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'fixed top-4 right-4 bg-red-500 text-white p-4 rounded-lg shadow-lg z-50 fade-in';
+            errorDiv.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            document.body.appendChild(errorDiv);
+            
+            setTimeout(() => {
+                errorDiv.remove();
+            }, 5000);
+        }
+
+        // Initialize provider change handler on load
+        handleProviderChange({ target: document.getElementById('provider') });
+    </script>
+</body>
+</html>

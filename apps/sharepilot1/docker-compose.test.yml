@@ -1,0 +1,11 @@
+services:
+  sharepilot-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sharepilot_test
+    environment:
+      MODE: test
+    command: pytest
+    volumes:
+      - .:/app:rw

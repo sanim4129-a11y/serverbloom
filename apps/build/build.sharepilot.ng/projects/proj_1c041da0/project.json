@@ -1,0 +1,16 @@
+{
+  "project_id": "proj_1c041da0",
+  "name": "project_2ee2cff4",
+  "description": "create a python application to calculate the area of a circle",
+  "status": "created",
+  "created_at": 1763336505.722286,
+  "updated_at": 1763336505.722286,
+  "files": [],
+  "requirements": [],
+  "metadata": {
+    "version": "1.0.0",
+    "language": "python",
+    "framework": "standard",
+    "has_dockerfile": false
+  }
+}

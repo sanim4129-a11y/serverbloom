@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Resource Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --info: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --dark-bg: #1a1d29;
+            --card-bg: #252836;
+            --text-light: #e9ecef;
+            --border-color: #343a40;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            grid-template-rows: 70px 1fr;
+            grid-template-areas: 
+                "sidebar header"
+                "sidebar main";
+            min-height: 100vh;
+        }
+
+        /* Header Styles */
+        .header {
+            grid-area: header;
+            background-color: var(--card-bg);
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            grid-area: sidebar;
+            background-color: var(--card-bg);
+            padding: 1.5rem 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+        }
+
+        .logo {
+            padding: 0 1.5rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .logo h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(67, 97, 238, 0.1);
+            border-left-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Main Content Styles */
+        .main {
+            grid-area: main;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray);
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+        }
+
+        .card-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-footer {
+            font-size: 0.875rem;
+            color: var(--gray);
+        }
+
+        .chart-container {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .table-container {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: rgba(0, 0, 0, 0.1);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background-color: rgba(76, 201, 240, 0.2);
+            color: var(--success);
+        }
+
+        .badge-danger {
+            background-color: rgba(247, 37, 133, 0.2);
+            color: var(--danger);
+        }
+
+        .badge-warning {
+            background-color: rgba(248, 150, 30, 0.2);
+            color: var(--warning);
+        }
+
+        .process-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-light);
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                grid-template-areas: 
+                    "header"
+                    "main";
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .cards {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 0 1rem;
+            }
+            
+            .main {
+                padding: 1rem;
+            }
+            
+            .cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-controls {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .btn {
+                padding: 0.5rem;
+            }
+        }
+
+        /* Toast Styles */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1100;
+        }
+
+        .toast {
+            background-color: var(--card-bg);
+            border-radius: 4px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 300px;
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast-success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast-error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .toast-warning {
+            border-left: 4px solid var(--warning);
+        }
+
+        .toast-icon {
+            font-size: 1.25rem;
+        }
+
+        .toast-message {
+            flex: 1;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-title">System Resource Dashboard</div>
+            <div class="header-controls">
+                <button class="btn btn-primary" id="startMonitoring">
+                    <i class="fas fa-play"></i> Start Monitoring
+                </button>
+                <button class="btn btn-danger" id="stopMonitoring">
+                    <i class="fas fa-stop"></i> Stop Monitoring
+                </button>
+                <button class="btn btn-warning" id="exportData">
+                    <i class="fas fa-download"></i> Export Data
+                </button>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2><i class="fas fa-chart-line"></i> SysMonitor</h2>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active" data-section="overview">
+                        <i class="fas fa-tachometer-alt"></i> Overview
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-section="processes">
+                        <i class="fas fa-microchip"></i> Processes
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-section="applications">
+                        <i class="fas fa-window-restore"></i> Applications
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-section="system">
+                        <i class="fas fa-server"></i> System Info
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-section="settings">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Overview Section -->
+            <section id="overview" class="section active-section">
+                <div class="section-header">
+                    <h2 class="section-title">System Overview</h2>
+                    <div class="last-update">Last updated: <span id="lastUpdateTime">-</span></div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">CPU Usage</div>
+                            <div class="card-icon">
+                                <i class="fas fa-microchip"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="cpuUsage">0%</div>
+                        <div class="card-footer" id="cpuCores">0 cores</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Memory Usage</div>
+                            <div class="card-icon">
+                                <i class="fas fa-memory"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="memoryUsage">0%</div>
+                        <div class="card-footer" id="memoryUsed">0 GB / 0 GB</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Disk I/O</div>
+                            <div class="card-icon">
+                                <i class="fas fa-hdd"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="diskIO">0 MB/s</div>
+                        <div class="card-footer">Read/Write Speed</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Network I/O</div>
+                            <div class="card-icon">
+                                <i class="fas fa-network-wired"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="networkIO">0 MB/s</div>
+                        <div class="card-footer">Sent/Received</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Processes</div>
+                            <div class="card-icon">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="totalProcesses">0</div>
+                        <div class="card-footer" id="userProcesses">0 user applications</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">System Uptime</div>
+                            <div class="card-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="systemUptime">-</div>
+                        <div class="card-footer">Time since boot</div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">CPU & Memory Usage</h3>
+                        <div class="chart-controls">
+                            <button class="btn btn-sm btn-primary" id="toggleChart">
+                                <i class="fas fa-sync-alt"></i> Toggle Data
+                            </button>
+                        </div>
+                    </div>
+                    <canvas id="cpuMemoryChart" height="300"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Network & Disk Activity</h3>
+                    </div>
+                    <canvas id="networkDiskChart" height="300"></canvas>
+                </div>
+            </section>
+
+            <!-- Processes Section -->
+            <section id="processes" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">System Processes</h2>
+                    <button class="btn btn-primary" id="refreshProcesses">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table id="processesTable">
+                        <thead>
+                            <tr>
+                                <th>PID</th>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>CPU %</th>
+                                <th>Memory %</th>
+                                <th>Status</th>
+                                <th>User</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="processesTableBody">
+                            <!-- Process data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Applications Section -->
+            <section id="applications" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">User Applications</h2>
+                    <button class="btn btn-primary" id="refreshApplications">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table id="applicationsTable">
+                        <thead>
+                            <tr>
+                                <th>PID</th>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>CPU %</th>
+                                <th>Memory %</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applicationsTableBody">
+                            <!-- Application data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- System Info Section -->
+            <section id="system" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">System Information</h2>
+                    <button class="btn btn-primary" id="refreshSystemInfo">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+                
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">CPU Information</div>
+                            <div class="card-icon">
+                                <i class="fas fa-microchip"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="cpuModel">-</div>
+                        <div class="card-footer" id="cpuDetails">-</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Memory</div>
+                            <div class="card-icon">
+                                <i class="fas fa-memory"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="memoryTotal">-</div>
+                        <div class="card-footer" id="memoryDetails">-</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">OS</div>
+                            <div class="card-icon">
+                                <i class="fas fa-desktop"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="osName">-</div>
+                        <div class="card-footer" id="osVersion">-</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Disk Usage</h3>
+                    </div>
+                    <div id="diskUsageContainer">
+                        <!-- Disk usage will be populated here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Dashboard Settings</h2>
+                </div>
+                
+                <div class="cards">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Application Labels</div>
+                            <div class="card-icon">
+                                <i class="fas fa-tags"></i>
+                            </div>
+                        </div>
+                        <div class="card-value">Manage Process Labels</div>
+                        <div class="card-footer">
+                            <button class="btn btn-primary" id="manageLabels">
+                                <i class="fas fa-cog"></i> Configure
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Power Controls</div>
+                            <div class="card-icon">
+                                <i class="fas fa-power-off"></i>
+                            </div>
+                        </div>
+                        <div class="card-value">System Power Management</div>
+                        <div class="card-footer">
+                            <button class="btn btn-warning" id="restartSystem">
+                                <i class="fas fa-redo"></i> Restart
+                            </button>
+                            <button class="btn btn-danger" id="shutdownSystem">
+                                <i class="fas fa-power-off"></i> Shutdown
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Monitoring Configuration</h3>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="updateInterval">Update Interval (seconds)</label>
+                        <select class="form-control" id="updateInterval">
+                            <option value="1">1 Second</option>
+                            <option value="2" selected>2 Seconds</option>
+                            <option value="5">5 Seconds</option>
+                            <option value="10">10 Seconds</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="dataRetention">Data Retention (hours)</label>
+                        <select class="form-control" id="dataRetention">
+                            <option value="1">1 Hour</option>
+                            <option value="6">6 Hours</option>
+                            <option value="12">12 Hours</option>
+                            <option value="24" selected>24 Hours</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="saveSettings">
+                        <i class="fas fa-save"></i> Save Settings
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Process Label Modal -->
+    <div class="modal" id="processLabelModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Process Label</h3>
+                <button class="modal-close" id="closeLabelModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="processPid">Process PID</label>
+                    <input type="text" class="form-control" id="processPid" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="processName">Process Name</label>
+                    <input type="text" class="form-control" id="processName" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="processLabel">Process Label</label>
+                    <input type="text" class="form-control" id="processLabel" placeholder="Enter a descriptive label">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelLabelModal">Cancel</button>
+                <button class="btn btn-primary" id="saveProcessLabel">Save Label</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Power Confirmation Modal -->
+    <div class="modal" id="powerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="powerModalTitle">Confirm Power Action</h3>
+                <button class="modal-close" id="closePowerModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="powerModalMessage">Are you sure you want to perform this action?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelPowerModal">Cancel</button>
+                <button class="btn btn-danger" id="confirmPowerAction">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let ws = null;
+        let cpuMemoryChart = null;
+        let networkDiskChart = null;
+        let chartData = {
+            labels: [],
+            cpu: [],
+            memory: [],
+            diskRead: [],
+            diskWrite: [],
+            netSent: [],
+            netRecv: []
+        };
+        let currentProcessPid = null;
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            setupEventListeners();
+            loadSystemInfo();
+            connectWebSocket();
+            
+            // Load initial data
+            refreshProcesses();
+            refreshApplications();
+        });
+
+        // Initialize charts
+        function initializeCharts() {
+            const cpuMemoryCtx = document.getElementById('cpuMemoryChart').getContext('2d');
+            cpuMemoryChart = new Chart(cpuMemoryCtx, {
+                type: 'line',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [
+                        {
+                            label: 'CPU Usage %',
+                            data: chartData.cpu,
+                            borderColor: '#4361ee',
+                            backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Memory Usage %',
+                            data: chartData.memory,
+                            borderColor: '#f72585',
+                            backgroundColor: 'rgba(247, 37, 133, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#e9ecef'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#e9ecef'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#e9ecef'
+                            }
+                        }
+                    }
+                }
+            });
+
+            const networkDiskCtx = document.getElementById('networkDiskChart').getContext('2d');
+            networkDiskChart = new Chart(networkDiskCtx, {
+                type: 'line',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [
+                        {
+                            label: 'Disk Read MB/s',
+                            data: chartData.diskRead,
+                            borderColor: '#4cc9f0',
+                            backgroundColor: 'rgba(76, 201, 240, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Disk Write MB/s',
+                            data: chartData.diskWrite,
+                            borderColor: '#f8961e',
+                            backgroundColor: 'rgba(248, 150, 30, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Network Sent MB/s',
+                            data: chartData.netSent,
+                            borderColor: '#7209b7',
+                            backgroundColor: 'rgba(114, 9, 183, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Network Received MB/s',
+                            data: chartData.netRecv,
+                            borderColor: '#3a0ca3',
+                            backgroundColor: 'rgba(58, 12, 163, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#e9ecef'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#e9ecef'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#e9ecef'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.getAttribute('data-section');
+                    
+                    // Update active nav link
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show selected section
+                    document.querySelectorAll('.section').forEach(s => s.classList.remove('active-section'));
+                    document.getElementById(section).classList.add('active-section');
+                });
+            });
+
+            // Monitoring controls
+            document.getElementById('startMonitoring').addEventListener('click', startMonitoring);
+            document.getElementById('stopMonitoring').addEventListener('click', stopMonitoring);
+            document.getElementById('exportData').addEventListener('click', exportData);
+
+            // Process controls
+            document.getElementById('refreshProcesses').addEventListener('click', refreshProcesses);
+            document.getElementById('refreshApplications').addEventListener('click', refreshApplications);
+            document.getElementById('refreshSystemInfo').addEventListener('click', loadSystemInfo);
+
+            // Settings
+            document.getElementById('saveSettings').addEventListener('click', saveSettings);
+            document.getElementById('manageLabels').addEventListener('click', showLabelManager);
+            
+            // Power controls
+            document.getElementById('restartSystem').addEventListener('click', () => confirmPowerAction('restart'));
+            document.getElementById('shutdownSystem').addEventListener('click', () => confirmPowerAction('shutdown'));
+
+            // Modal controls
+            document.getElementById('closeLabelModal').addEventListener('click', () => closeModal('processLabelModal'));
+            document.getElementById('cancelLabelModal').addEventListener('click', () => closeModal('processLabelModal'));
+            document.getElementById('saveProcessLabel').addEventListener('click', saveProcessLabel);
+            
+            document.getElementById('closePowerModal').addEventListener('click', () => closeModal('powerModal'));
+            document.getElementById('cancelPowerModal').addEventListener('click', () => closeModal('powerModal'));
+            document.getElementById('confirmPowerAction').addEventListener('click', executePowerAction);
+        }
+
+        // Connect to WebSocket for real-time updates
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws`;
+            
+            ws = new WebSocket(wsUrl);
+            
+            ws.onopen = function() {
+                showToast('Connected to real-time monitoring', 'success');
+                startMonitoring();
+            };
+            
+            ws.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                
+                if (data.type === 'system_stats') {
+                    updateDashboard(data.data);
+                    updateCharts(data.data);
+                }
+            };
+            
+            ws.onclose = function() {
+                showToast('Disconnected from real-time monitoring', 'warning');
+                // Attempt to reconnect after 5 seconds
+                setTimeout(connectWebSocket, 5000);
+            };
+            
+            ws.onerror = function(error) {
+                console.error('WebSocket error:', error);
+                showToast('WebSocket connection error', 'error');
+            };
+        }
+
+        // Update dashboard with new data
+        function updateDashboard(data) {
+            document.getElementById('cpuUsage').textContent = `${data.cpu_percent.toFixed(1)}%`;
+            document.getElementById('memoryUsage').textContent = `${data.memory_percent.toFixed(1)}%`;
+            document.getElementById('memoryUsed').textContent = `${data.memory_used_gb.toFixed(1)} GB`;
+            document.getElementById('diskIO').textContent = `${(data.disk_read_mb_s + data.disk_write_mb_s).toFixed(1)} MB/s`;
+            document.getElementById('networkIO').textContent = `${(data.network_sent_mb + data.network_recv_mb).toFixed(1)} MB/s`;
+            document.getElementById('totalProcesses').textContent = data.total_processes;
+            document.getElementById('userProcesses').textContent = `${data.user_applications} user applications`;
+            document.getElementById('lastUpdateTime').textContent = data.datetime;
+        }
+
+        // Update charts with new data
+        function updateCharts(data) {
+            const now = new Date();
+            const timeLabel = now.getHours() + ':' + now.getMinutes() + ':' + now.getSeconds();
+            
+            // Add new data point
+            chartData.labels.push(timeLabel);
+            chartData.cpu.push(data.cpu_percent);
+            chartData.memory.push(data.memory_percent);
+            chartData.diskRead.push(data.disk_read_mb_s);
+            chartData.diskWrite.push(data.disk_write_mb_s);
+            chartData.netSent.push(data.network_sent_mb);
+            chartData.netRecv.push(data.network_recv_mb);
+            
+            // Keep only last 20 data points
+            if (chartData.labels.length > 20) {
+                chartData.labels.shift();
+                chartData.cpu.shift();
+                chartData.memory.shift();
+                chartData.diskRead.shift();
+                chartData.diskWrite.shift();
+                chartData.netSent.shift();
+                chartData.netRecv.shift();
+            }
+            
+            // Update charts
+            cpuMemoryChart.update();
+            networkDiskChart.update();
+        }
+
+        // Load system information
+        async function loadSystemInfo() {
+            try {
+                const response = await fetch('/api/system/info');
+                const data = await response.json();
+                
+                if (data.cpu) {
+                    document.getElementById('cpuModel').textContent = data.cpu.cpu_type || 'Unknown';
+                    document.getElementById('cpuDetails').textContent = 
+                        `${data.cpu.physical_cores} physical, ${data.cpu.total_cores} logical cores`;
+                    document.getElementById('cpuCores').textContent = 
+                        `${data.cpu.physical_cores} physical, ${data.cpu.total_cores} logical cores`;
+                }
+                
+                if (data.memory) {
+                    document.getElementById('memoryTotal').textContent = `${data.memory.total_gb} GB`;
+                    document.getElementById('memoryDetails').textContent = 
+                        `${data.memory.used_gb} GB used, ${data.memory.available_gb} GB available`;
+                }
+                
+                if (data.system) {
+                    document.getElementById('osName').textContent = data.system.platform;
+                    document.getElementById('osVersion').textContent = data.system.platform_release;
+                    document.getElementById('systemUptime').textContent = data.system.boot_time;
+                }
+                
+                // Display disk usage
+                if (data.disks && data.disks.length > 0) {
+                    let diskHtml = '';
+                    data.disks.forEach(disk => {
+                        diskHtml += `
+                            <div style="margin-bottom: 1rem;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                    <span>${disk.mountpoint}</span>
+                                    <span>${disk.used_gb.toFixed(1)} GB / ${disk.total_gb.toFixed(1)} GB (${disk.percent.toFixed(1)}%)</span>
+                                </div>
+                                <div style="background: #343a40; border-radius: 4px; height: 10px; overflow: hidden;">
+                                    <div style="background: #4361ee; height: 100%; width: ${disk.percent}%"></div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    document.getElementById('diskUsageContainer').innerHTML = diskHtml;
+                }
+            } catch (error) {
+                console.error('Error loading system info:', error);
+                showToast('Error loading system information', 'error');
+            }
+        }
+
+        // Refresh processes list
+        async function refreshProcesses() {
+            try {
+                const response = await fetch('/api/processes');
+                const processes = await response.json();
+                
+                const tbody = document.getElementById('processesTableBody');
+                tbody.innerHTML = '';
+                
+                processes.forEach(process => {
+                    const row = document.createElement('tr');
+                    
+                    // Determine status badge
+                    let statusBadge = '';
+                    if (process.status === 'running') {
+                        statusBadge = '<span class="badge badge-success">Running</span>';
+                    } else if (process.status === 'sleeping') {
+                        statusBadge = '<span class="badge badge-warning">Sleeping</span>';
+                    } else {
+                        statusBadge = `<span class="badge badge-danger">${process.status}</span>`;
+                    }
+                    
+                    // Determine if actions should be enabled
+                    const actionsDisabled = process.is_system_process ? 'disabled' : '';
+                    
+                    row.innerHTML = `
+                        <td>${process.pid}</td>
+                        <td>${process.name || 'N/A'}</td>
+                        <td>${process.description || 'N/A'}</td>
+                        <td>${(process.cpu_percent || 0).toFixed(1)}%</td>
+                        <td>${(process.memory_percent || 0).toFixed(1)}%</td>
+                        <td>${statusBadge}</td>
+                        <td>${process.username || 'N/A'}</td>
+                        <td class="process-actions">
+                            <button class="btn btn-sm btn-primary edit-label" data-pid="${process.pid}" data-name="${process.name || ''}">
+                                <i class="fas fa-tag"></i>
+                            </button>
+                            <button class="btn btn-sm btn-warning stop-process" data-pid="${process.pid}" ${actionsDisabled}>
+                                <i class="fas fa-pause"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger kill-process" data-pid="${process.pid}" ${actionsDisabled}>
+                                <i class="fas fa-skull-crossbones"></i>
+                            </button>
+                        </td>
+                    `;
+                    
+                    tbody.appendChild(row);
+                });
+                
+                // Add event listeners to action buttons
+                document.querySelectorAll('.edit-label').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const pid = this.getAttribute('data-pid');
+                        const name = this.getAttribute('data-name');
+                        openLabelModal(pid, name);
+                    });
+                });
+                
+                document.querySelectorAll('.stop-process').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        if (!this.disabled) {
+                            const pid = this.getAttribute('data-pid');
+                            controlProcess(pid, 'stop');
+                        }
+                    });
+                });
+                
+                document.querySelectorAll('.kill-process').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        if (!this.disabled) {
+                            const pid = this.getAttribute('data-pid');
+                            controlProcess(pid, 'kill');
+                        }
+                    });
+                });
+                
+            } catch (error) {
+                console.error('Error refreshing processes:', error);
+                showToast('Error loading processes', 'error');
+            }
+        }
+
+        // Refresh applications list
+        async function refreshApplications() {
+            try {
+                const response = await fetch('/api/applications');
+                const applications = await response.json();
+                
+                const tbody = document.getElementById('applicationsTableBody');
+                tbody.innerHTML = '';
+                
+                applications.forEach(app => {
+                    const row = document.createElement('tr');
+                    
+                    // Determine status badge
+                    let statusBadge = '';
+                    if (app.status === 'running') {
+                        statusBadge = '<span class="badge badge-success">Running</span>';
+                    } else if (app.status === 'sleeping') {
+                        statusBadge = '<span class="badge badge-warning">Sleeping</span>';
+                    } else {
+                        statusBadge = `<span class="badge badge-danger">${app.status}</span>`;
+                    }
+                    
+                    row.innerHTML = `
+                        <td>${app.pid}</td>
+                        <td>${app.name || 'N/A'}</td>
+                        <td>${app.description || 'N/A'}</td>
+                        <td>${(app.cpu_percent || 0).toFixed(1)}%</td>
+                        <td>${(app.memory_percent || 0).toFixed(1)}%</td>
+                        <td>${statusBadge}</td>
+                        <td class="process-actions">
+                            <button class="btn btn-sm btn-primary edit-label" data-pid="${app.pid}" data-name="${app.name || ''}">
+                                <i class="fas fa-tag"></i>
+                            </button>
+                            <button class="btn btn-sm btn-success start-process" data-pid="${app.pid}">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            <button class="btn btn-sm btn-warning stop-process" data-pid="${app.pid}">
+                                <i class="fas fa-pause"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger kill-process" data-pid="${app.pid}">
+                                <i class="fas fa-skull-crossbones"></i>
+                            </button>
+                        </td>
+                    `;
+                    
+                    tbody.appendChild(row);
+                });
+                
+                // Add event listeners to action buttons
+                document.querySelectorAll('.edit-label').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const pid = this.getAttribute('data-pid');
+                        const name = this.getAttribute('data-name');
+                        openLabelModal(pid, name);
+                    });
+                });
+                
+                document.querySelectorAll('.start-process').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const pid = this.getAttribute('data-pid');
+                        controlProcess(pid, 'start');
+                    });
+                });
+                
+                document.querySelectorAll('.stop-process').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const pid = this.getAttribute('data-pid');
+                        controlProcess(pid, 'stop');
+                    });
+                });
+                
+                document.querySelectorAll('.kill-process').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const pid = this.getAttribute('data-pid');
+                        controlProcess(pid, 'kill');
+                    });
+                });
+                
+            } catch (error) {
+                console.error('Error refreshing applications:', error);
+                showToast('Error loading applications', 'error');
+            }
+        }
+
+        // Start monitoring
+        async function startMonitoring() {
+            try {
+                const response = await fetch('/api/monitoring/start', { method: 'POST' });
+                const result = await response.json();
+                showToast(result.message, 'success');
+            } catch (error) {
+                console.error('Error starting monitoring:', error);
+                showToast('Error starting monitoring', 'error');
+            }
+        }
+
+        // Stop monitoring
+        async function stopMonitoring() {
+            try {
+                const response = await fetch('/api/monitoring/stop', { method: 'POST' });
+                const result = await response.json();
+                showToast(result.message, 'success');
+            } catch (error) {
+                console.error('Error stopping monitoring:', error);
+                showToast('Error stopping monitoring', 'error');
+            }
+        }
+
+        // Export data
+        async function exportData() {
+            try {
+                const format = 'csv';
+                const hours = document.getElementById('dataRetention').value;
+                
+                const response = await fetch(`/api/export/data?format=${format}&hours=${hours}`);
+                const result = await response.json();
+                
+                if (result.data) {
+                    // Create a download link
+                    const blob = new Blob([result.data], { type: 'text/csv' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `system_data_${new Date().toISOString().split('T')[0]}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    
+                    showToast('Data exported successfully', 'success');
+                }
+            } catch (error) {
+                console.error('Error exporting data:', error);
+                showToast('Error exporting data', 'error');
+            }
+        }
+
+        // Control process (start/stop/kill)
+        async function controlProcess(pid, action) {
+            try {
+                const response = await fetch(`/api/process/${pid}/${action}`, { method: 'POST' });
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showToast(result.message, 'success');
+                    // Refresh the relevant list
+                    if (document.getElementById('applications').classList.contains('active-section')) {
+                        refreshApplications();
+                    } else {
+                        refreshProcesses();
+                    }
+                } else {
+                    showToast(result.detail, 'error');
+                }
+            } catch (error) {
+                console.error(`Error ${action}ing process:`, error);
+                showToast(`Error ${action}ing process`, 'error');
+            }
+        }
+
+        // Open process label modal
+        function openLabelModal(pid, name) {
+            currentProcessPid = pid;
+            document.getElementById('processPid').value = pid;
+            document.getElementById('processName').value = name || '';
+            document.getElementById('processLabel').value = '';
+            
+            // Try to get existing label
+            fetch(`/api/user-applications`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.pid_labels && data.pid_labels[pid]) {
+                        document.getElementById('processLabel').value = data.pid_labels[pid];
+                    }
+                })
+                .catch(error => console.error('Error fetching labels:', error));
+            
+            openModal('processLabelModal');
+        }
+
+        // Save process label
+        async function saveProcessLabel() {
+            const label = document.getElementById('processLabel').value.trim();
+            
+            if (!label) {
+                showToast('Please enter a label', 'warning');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/process-label/${currentProcessPid}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ label })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showToast(result.message, 'success');
+                    closeModal('processLabelModal');
+                    
+                    // Refresh the relevant lists
+                    refreshProcesses();
+                    refreshApplications();
+                } else {
+                    showToast(result.detail, 'error');
+                }
+            } catch (error) {
+                console.error('Error saving label:', error);
+                showToast('Error saving label', 'error');
+            }
+        }
+
+        // Show label manager (placeholder)
+        function showLabelManager() {
+            showToast('Label manager will be implemented in a future version', 'info');
+        }
+
+        // Confirm power action
+        function confirmPowerAction(action) {
+            const modal = document.getElementById('powerModal');
+            const title = document.getElementById('powerModalTitle');
+            const message = document.getElementById('powerModalMessage');
+            
+            if (action === 'restart') {
+                title.textContent = 'Confirm System Restart';
+                message.textContent = 'Are you sure you want to restart the system? All unsaved work will be lost.';
+            } else if (action === 'shutdown') {
+                title.textContent = 'Confirm System Shutdown';
+                message.textContent = 'Are you sure you want to shut down the system? All unsaved work will be lost.';
+            }
+            
+            modal.setAttribute('data-action', action);
+            openModal('powerModal');
+        }
+
+        // Execute power action
+        async function executePowerAction() {
+            const action = document.getElementById('powerModal').getAttribute('data-action');
+            
+            try {
+                const response = await fetch(`/api/system/power`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ action })
+                });
+                
+                const result = await response.json();
+                showToast(result.message, 'success');
+                closeModal('powerModal');
+            } catch (error) {
+                console.error(`Error ${action}ing system:`, error);
+                showToast(`Error ${action}ing system`, 'error');
+                closeModal('powerModal');
+            }
+        }
+
+        // Save settings
+        function saveSettings() {
+            const updateInterval = document.getElementById('updateInterval').value;
+            const dataRetention = document.getElementById('dataRetention').value;
+            
+            // In a real implementation, you would save these to the backend
+            localStorage.setItem('updateInterval', updateInterval);
+            localStorage.setItem('dataRetention', dataRetention);
+            
+            showToast('Settings saved successfully', 'success');
+        }
+
+        // Open modal
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+
+        // Close modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Show toast notification
+        function showToast(message, type) {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'error') icon = 'exclamation-circle';
+            if (type === 'warning') icon = 'exclamation-triangle';
+            
+            toast.innerHTML = `
+                <div class="toast-icon">
+                    <i class="fas fa-${icon}"></i>
+                </div>
+                <div class="toast-message">${message}</div>
+                <button class="toast-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            // Animate in
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+            
+            // Set up close button
+            toast.querySelector('.toast-close').addEventListener('click', function() {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    toastContainer.removeChild(toast);
+                }, 300);
+            });
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (toast.parentNode === toastContainer) {
+                    toast.classList.remove('show');
+                    setTimeout(() => {
+                        if (toast.parentNode === toastContainer) {
+                            toastContainer.removeChild(toast);
+                        }
+                    }, 300);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

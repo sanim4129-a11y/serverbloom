@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous WebApp Development Platform</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="/static/css/dashboard.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-robot"></i>
+                <span>AutoWebApp Builder</span>
+            </div>
+            <div class="nav-links">
+                <a href="#dashboard" class="nav-link active" data-tab="dashboard">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="#create" class="nav-link" data-tab="create">
+                    <i class="fas fa-plus"></i> Create App
+                </a>
+                <a href="#projects" class="nav-link" data-tab="projects">
+                    <i class="fas fa-folder"></i> Projects
+                </a>
+                <a href="#status" class="nav-link" data-tab="status">
+                    <i class="fas fa-tasks"></i> Job Status
+                </a>
+            </div>
+            <div class="nav-status">
+                <span id="api-status" class="status-badge status-healthy">
+                    <i class="fas fa-circle"></i> API Healthy
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard-header">
+                <h1>Autonomous WebApp Development Platform</h1>
+                <p>Generate complete, production-ready web applications with AI</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-projects">0</h3>
+                        <p>Projects Generated</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="running-jobs">0</h3>
+                        <p>Running Jobs</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="completed-jobs">0</h3>
+                        <p>Completed Jobs</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="crewai-status">Ready</h3>
+                        <p>CrewAI Status</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <h2>Quick Actions</h2>
+                <div class="actions-grid">
+                    <button class="action-btn" onclick="showTab('create')">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Create New App</span>
+                    </button>
+                    <button class="action-btn" onclick="showTab('projects')">
+                        <i class="fas fa-folder-open"></i>
+                        <span>View Projects</span>
+                    </button>
+                    <button class="action-btn" onclick="showTab('status')">
+                        <i class="fas fa-tasks"></i>
+                        <span>Monitor Jobs</span>
+                    </button>
+                    <button class="action-btn" onclick="checkHealth()">
+                        <i class="fas fa-heartbeat"></i>
+                        <span>System Health</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="recent-projects">
+                <h2>Recent Projects</h2>
+                <div id="recent-projects-list" class="projects-list">
+                    <!-- Projects will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Create App Tab -->
+        <div id="create" class="tab-content">
+            <div class="tab-header">
+                <h2>Create New Web Application</h2>
+                <p>Specify your application requirements and generate a complete project</p>
+            </div>
+
+            <div class="creation-options">
+                <div class="option-tabs">
+                    <button class="option-tab active" data-option="webapp">Web Application</button>
+                    <button class="option-tab" data-option="custom">Custom Request</button>
+                </div>
+
+                <!-- Web App Form -->
+                <div id="webapp-form" class="option-form active">
+                    <form id="webapp-request-form" class="app-form">
+                        <div class="form-group">
+                            <label for="project-name">Project Name *</label>
+                            <input type="text" id="project-name" name="project_name" required 
+                                   placeholder="my-awesome-app">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="app-description">Application Description *</label>
+                            <textarea id="app-description" name="app_description" required 
+                                      placeholder="Describe what your application should do..."></textarea>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="frontend-framework">Frontend Framework</label>
+                                <select id="frontend-framework" name="frontend_framework">
+                                    <option value="react">React</option>
+                                    <option value="vue">Vue.js</option>
+                                    <option value="angular">Angular</option>
+                                    <option value="html" selected>HTML/CSS/JS</option>
+                                    <option value="svelte">Svelte</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="backend-framework">Backend Framework</label>
+                                <select id="backend-framework" name="backend_framework">
+                                    <option value="fastapi" selected>FastAPI</option>
+                                    <option value="django">Django</option>
+                                    <option value="flask">Flask</option>
+                                    <option value="express">Node.js Express</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="database">Database</label>
+                                <select id="database" name="database">
+                                    <option value="sqlite" selected>SQLite</option>
+                                    <option value="postgresql">PostgreSQL</option>
+                                    <option value="mysql">MySQL</option>
+                                    <option value="mongodb">MongoDB</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="llm-provider">AI Provider</label>
+                                <select id="llm-provider" name="provider">
+                                    <option value="openai">OpenAI GPT-4</option>
+                                    <option value="google" selected>Google Gemini</option>
+                                    <option value="anthropic">Anthropic Claude</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Features (Select all that apply)</label>
+                            <div class="features-grid">
+                                <label class="feature-checkbox">
+                                    <input type="checkbox" name="features" value="authentication">
+                                    <span>User Authentication</span>
+                                </label>
+                                <label class="feature-checkbox">
+                                    <input type="checkbox" name="features" value="database">
+                                    <span>Database Integration</span>
+                                </label>
+                                <label class="feature-checkbox">
+                                    <input type="checkbox" name="features" value="api">
+                                    <span>REST API</span>
+                                </label>
+                                <label class="feature-checkbox">
+                                    <input type="checkbox" name="features" value="responsive">
+                                    <span>Responsive Design</span>
+                                </label>
+                                <label class="feature-checkbox">
+                                    <input type="checkbox" name="features" value="testing">
+                                    <span>Testing Suite</span>
+                                </label>
+                                <label class="feature-checkbox">
+                                    <input type="checkbox" name="features" value="deployment">
+                                    <span>Deployment Config</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-magic"></i>
+                            Generate Application
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Custom Request Form -->
+                <div id="custom-form" class="option-form">
+                    <form id="custom-request-form" class="app-form">
+                        <div class="form-group">
+                            <label for="custom-request">Your Request *</label>
+                            <textarea id="custom-request" name="user_request" required 
+                                      placeholder="Describe exactly what you want to build..."></textarea>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="custom-provider">AI Provider</label>
+                                <select id="custom-provider" name="provider">
+                                    <option value="openai">OpenAI GPT-4</option>
+                                    <option value="google" selected>Google Gemini</option>
+                                    <option value="anthropic">Anthropic Claude</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="custom-model">Model</label>
+                                <input type="text" id="custom-model" name="model" 
+                                       placeholder="gpt-4, gemini-pro, etc.">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-code"></i>
+                            Generate Code
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects Tab -->
+        <div id="projects" class="tab-content">
+            <div class="tab-header">
+                <h2>Generated Projects</h2>
+                <p>All your generated web applications and projects</p>
+            </div>
+
+            <div class="projects-controls">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="project-search" placeholder="Search projects...">
+                </div>
+                <button class="refresh-btn" onclick="loadProjects()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+
+            <div id="projects-list" class="projects-container">
+                <!-- Projects will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Status Tab -->
+        <div id="status" class="tab-content">
+            <div class="tab-header">
+                <h2>Job Status Monitor</h2>
+                <p>Monitor the status of all your generation jobs</p>
+            </div>
+
+            <div class="status-controls">
+                <button class="refresh-btn" onclick="loadJobsStatus()">
+                    <i class="fas fa-sync-alt"></i> Refresh Status
+                </button>
+                <div class="status-filters">
+                    <select id="status-filter" onchange="filterJobs()">
+                        <option value="all">All Jobs</option>
+                        <option value="running">Running</option>
+                        <option value="completed">Completed</option>
+                        <option value="queued">Queued</option>
+                        <option value="error">Errors</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="jobs-list" class="jobs-container">
+                <!-- Jobs will be loaded here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <div id="loading-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Generating Application</h3>
+            </div>
+            <div class="modal-body">
+                <div class="loading-spinner">
+                    <i class="fas fa-cog fa-spin"></i>
+                </div>
+                <p id="loading-message">Initializing AI agents and starting project generation...</p>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <span id="progress-text">0%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="job-details-modal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3 id="job-details-title">Job Details</h3>
+                <button class="close-btn" onclick="closeModal('job-details-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="job-details-content">
+                    <!-- Job details will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="project-files-modal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3 id="project-files-title">Project Files</h3>
+                <button class="close-btn" onclick="closeModal('project-files-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="project-files-content">
+                    <!-- Project files will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

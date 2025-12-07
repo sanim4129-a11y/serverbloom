@@ -1,0 +1,16 @@
+{
+  "project_id": "proj_6cd6fa9e",
+  "name": "project_0990944d",
+  "description": "write a python app for sumt of two numbers",
+  "status": "created",
+  "created_at": 1763327370.317263,
+  "updated_at": 1763327370.317263,
+  "files": [],
+  "requirements": [],
+  "metadata": {
+    "version": "1.0.0",
+    "language": "python",
+    "framework": "standard",
+    "has_dockerfile": false
+  }
+}

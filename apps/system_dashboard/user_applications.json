@@ -1,0 +1,35 @@
+{
+  "1127560": "Resource Monitor",
+  "uvicorn": "FastAPI Web Servers",
+  "node": "Node.js Applications",
+  "nginx": "Web Server",
+  "redis": "Redis Database",
+  "mysql": "MySQL Database",
+  "postgres": "PostgreSQL Database",
+  "docker": "Docker Containers",
+  "java": "Java Applications",
+  "ruby": "Ruby Applications",
+  "php": "PHP Applications",
+  "go": "Go Applications",
+  "myapp": "My Custom Application",
+  "webapp": "Web Application Server",
+  "process_labels": {
+    "python": "Python Applications",
+    "uvicorn": "FastAPI Web Servers",
+    "node": "Node.js Applications",
+    "nginx": "Web Server",
+    "redis": "Redis Database",
+    "mysql": "MySQL Database",
+    "postgres": "PostgreSQL Database",
+    "docker": "Docker Containers",
+    "java": "Java Applications",
+    "ruby": "Ruby Applications",
+    "php": "PHP Applications",
+    "go": "Go Applications",
+    "myapp": "My Custom Application",
+    "webapp": "Web Application Server"
+  },
+  "pid_labels": {
+    "1151857": "Resource Manager"
+  }
+}

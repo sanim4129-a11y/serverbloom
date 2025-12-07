@@ -1,0 +1,16 @@
+{
+  "project_id": "proj_2fa04e66",
+  "name": "project_06df1332",
+  "description": "create a python app for area of a circle",
+  "status": "created",
+  "created_at": 1763342063.602386,
+  "updated_at": 1763342063.602386,
+  "files": [],
+  "requirements": [],
+  "metadata": {
+    "version": "1.0.0",
+    "language": "python",
+    "framework": "standard",
+    "has_dockerfile": false
+  }
+}

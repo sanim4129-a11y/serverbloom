@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous AI Coder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">Autonomous AI Coder</h1>
+            <p class="text-xl text-gray-600">Professional AI-powered coding system with full project lifecycle management</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Coding Job Section -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-2xl font-semibold mb-4">Create Coding Job</h2>
+                <form id="jobForm">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="user_request">
+                            Project Requirements
+                        </label>
+                        <textarea 
+                            id="user_request" 
+                            name="user_request"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            rows="4"
+                            placeholder="Describe the application you want to build..."
+                            required
+                        ></textarea>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-gray-700 mb-2" for="provider">
+                                LLM Provider
+                            </label>
+                            <select 
+                                id="provider" 
+                                name="provider"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                                <option value="openai">OpenAI</option>
+                                <option value="anthropic">Anthropic</option>
+                                <option value="ollama">Ollama</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2" for="model">
+                                Model
+                            </label>
+                            <input 
+                                type="text" 
+                                id="model" 
+                                name="model"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="gpt-4"
+                            >
+                        </div>
+                    </div>
+                    
+                    <button 
+                        type="submit"
+                        class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                        Start Coding Job
+                    </button>
+                </form>
+                
+                <div id="jobResult" class="mt-4 hidden">
+                    <div class="p-4 rounded-md bg-gray-100">
+                        <h3 class="font-semibold mb-2">Job Status</h3>
+                        <div id="jobStatus" class="text-sm"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Management Section -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-2xl font-semibold mb-4">Project Management</h2>
+                
+                <div class="mb-6">
+                    <h3 class="text-lg font-medium mb-3">Recent Projects</h3>
+                    <div id="projectsList" class="space-y-2">
+                        <!-- Projects will be loaded here -->
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-medium mb-3">System Health</h3>
+                    <div id="healthStatus" class="p-3 rounded-md bg-gray-100">
+                        <!-- Health status will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Job Monitoring Section -->
+        <div class="mt-8 bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-2xl font-semibold mb-4">Active Jobs</h2>
+            <div id="activeJobs" class="space-y-3">
+                <!-- Active jobs will be displayed here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE = '/api';
+        
+        // Form submission handler
+        document.getElementById('jobForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const requestData = {
+                user_request: formData.get('user_request'),
+                provider: formData.get('provider'),
+                model: formData.get('model') || 'gpt-4'
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}/run`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    showJobResult(result.job_id);
+                    loadActiveJobs();
+                } else {
+                    alert('Failed to submit job');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error submitting job');
+            }
+        });
+        
+        // Show job result and monitor progress
+        async function showJobResult(jobId) {
+            const resultDiv = document.getElementById('jobResult');
+            const statusDiv = document.getElementById('jobStatus');
+            
+            resultDiv.classList.remove('hidden');
+            statusDiv.innerHTML = `<p>Job ID: ${jobId}</p><p>Status: <span id="currentStatus">queued</span></p>`;
+            
+            // Poll for status updates
+            const pollInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`${API_BASE}/status/${jobId}`);
+                    if (response.ok) {
+                        const status = await response.json();
+                        document.getElementById('currentStatus').textContent = status.status;
+                        
+                        if (status.status === 'completed' || status.status === 'error') {
+                            clearInterval(pollInterval);
+                            loadProjects(); // Refresh projects list
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error polling status:', error);
+                }
+            }, 2000);
+        }
+        
+        // Load active jobs
+        async function loadActiveJobs() {
+            // This would typically fetch from an endpoint that lists active jobs
+            // For now, we'll just show a message
+            document.getElementById('activeJobs').innerHTML = 
+                '<p class="text-gray-600">Active jobs monitoring will be implemented here.</p>';
+        }
+        
+        // Load projects list
+        async function loadProjects() {
+            try {
+                const response = await fetch(`${API_BASE}/projects`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const projectsList = document.getElementById('projectsList');
+                    
+                    if (data.projects.length === 0) {
+                        projectsList.innerHTML = '<p class="text-gray-600">No projects yet.</p>';
+                    } else {
+                        projectsList.innerHTML = data.projects.map(project => `
+                            <div class="p-2 border border-gray-200 rounded">
+                                <div class="font-medium">${project.name}</div>
+                                <div class="text-sm text-gray-600">${project.status}</div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading projects:', error);
+            }
+        }
+        
+        // Load health status
+        async function loadHealthStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                if (response.ok) {
+                    const health = await response.json();
+                    const healthDiv = document.getElementById('healthStatus');
+                    
+                    const statusColor = health.status === 'healthy' ? 'text-green-600' : 'text-red-600';
+                    healthDiv.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <span>System Status:</span>
+                            <span class="font-semibold ${statusColor}">${health.status.toUpperCase()}</span>
+                        </div>
+                        <div class="text-sm mt-2">
+                            Active Jobs: ${health.active_jobs} | 
+                            Total Projects: ${health.total_projects}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading health status:', error);
+            }
+        }
+        
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProjects();
+            loadHealthStatus();
+            loadActiveJobs();
+            
+            // Refresh health status every 30 seconds
+            setInterval(loadHealthStatus, 30000);
+        });
+    </script>
+</body>
+</html>

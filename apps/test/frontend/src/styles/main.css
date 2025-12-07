@@ -1,0 +1,172 @@
+:root {
+    --calculator-bg: #282c34;
+    --display-bg: #363b46;
+    --display-text: #ffffff;
+    --button-bg: #4a505c;
+    --button-hover-bg: #5a606c;
+    --button-active-bg: #3a404c;
+    --operator-bg: #f09a36;
+    --operator-hover-bg: #ffae50;
+    --operator-active-bg: #d08a26;
+    --equals-bg: #4CAF50;
+    --equals-hover-bg: #6BCF70;
+    --equals-active-bg: #3A9F40;
+    --clear-bg: #d9534f;
+    --clear-hover-bg: #e0635f;
+    --clear-active-bg: #c9433f;
+    --text-color: #ffffff;
+    --border-radius: 8px;
+    --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: var(--font-family);
+    background-color: #1a1e24;
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+.calculator-app {
+    background-color: var(--calculator-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    width: 100%;
+    max-width: 360px;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.calculator-display {
+    background-color: var(--display-bg);
+    color: var(--display-text);
+    font-size: 2.8em;
+    padding: 20px;
+    border-radius: var(--border-radius);
+    text-align: right;
+    margin-bottom: 15px;
+    word-wrap: break-word;
+    overflow-x: auto;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.calculator-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.calculator-button {
+    background-color: var(--button-bg);
+    color: var(--text-color);
+    border: none;
+    border-radius: var(--border-radius);
+    padding: 20px 0;
+    font-size: 1.5em;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    user-select: none; /* Prevent text selection */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 60px; /* Ensure minimum width for buttons */
+    min-height: 60px; /* Ensure minimum height for buttons */
+}
+
+.calculator-button:hover {
+    background-color: var(--button-hover-bg);
+    transform: translateY(-2px);
+}
+
+.calculator-button:active {
+    background-color: var(--button-active-bg);
+    transform: translateY(0);
+}
+
+.calculator-button.operator {
+    background-color: var(--operator-bg);
+}
+
+.calculator-button.operator:hover {
+    background-color: var(--operator-hover-bg);
+}
+
+.calculator-button.operator:active {
+    background-color: var(--operator-active-bg);
+}
+
+.calculator-button.equals {
+    background-color: var(--equals-bg);
+    grid-column: span 2;
+}
+
+.calculator-button.equals:hover {
+    background-color: var(--equals-hover-bg);
+}
+
+.calculator-button.equals:active {
+    background-color: var(--equals-active-bg);
+}
+
+.calculator-button.clear {
+    background-color: var(--clear-bg);
+}
+
+.calculator-button.clear:hover {
+    background-color: var(--clear-hover-bg);
+}
+
+.calculator-button.clear:active {
+    background-color: var(--clear-active-bg);
+}
+
+/* Accessibility improvements */
+.calculator-button:focus-visible {
+    outline: 2px solid var(--operator-bg);
+    outline-offset: 2px;
+}
+
+/* Responsive Design */
+@media (max-width: 400px) {
+    .calculator-app {
+        width: 95%;
+        padding: 15px;
+        gap: 10px;
+    }
+
+    .calculator-display {
+        font-size: 2.2em;
+        padding: 15px;
+    }
+
+    .calculator-button {
+        font-size: 1.3em;
+        padding: 15px 0;
+        min-width: 50px;
+        min-height: 50px;
+    }
+}
+
+@media (max-height: 600px) and (max-width: 768px) {
+    body {
+        min-height: auto;
+        padding: 20px 0;
+    }
+    .calculator-app {
+        margin: 20px auto;
+    }
+}

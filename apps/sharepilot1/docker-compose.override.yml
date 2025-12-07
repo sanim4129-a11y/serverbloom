@@ -1,0 +1,10 @@
+services:
+  sharepilot:
+    environment:
+      MODE: dev
+    volumes:
+      - .:/app:rw   # Mount entire project for hot reload
+      - app_data:/app/data
+    command: uvicorn app:app --host 0.0.0.0 --port 12000 --reload
+    ports:
+      - "12000:12000"

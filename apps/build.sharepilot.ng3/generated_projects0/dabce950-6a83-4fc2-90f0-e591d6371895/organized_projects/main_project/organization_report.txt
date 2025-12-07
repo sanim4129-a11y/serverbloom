@@ -1,0 +1,82 @@
+PROJECT ORGANIZATION REPORT
+========================================
+Project: main_project
+Location: organized_projects/main_project
+FILES AND STRUCTURE:
+--------------------
+📄 .gitignore
+📄 README.md
+📁 backend/
+  📄 requirements.txt
+  📁 src/
+    📁 app/
+      📁 __init__.py/
+      📁 models/
+      📁 routes/
+      📁 services/
+      📁 utils/
+    📁 tests/
+      📁 conftest.py/
+      📁 integration/
+      📁 unit/
+📁 frontend/
+  📄 package.json
+  📁 src/
+    📄 App.jsx
+    📁 components/
+      📁 common/
+      📁 layout/
+      📁 pages/
+    📁 hooks/
+    📄 main.jsx
+    📁 utils/
+  📁 tests/
+    📁 e2e/
+    📁 integration/
+    📁 unit/
+📄 package.json
+📄 requirements.txt
+📁 src/
+  📁 app/
+    📄 code_block_14.py
+  📁 frontend/
+    📁 cypress/
+      📁 e2e/
+        📄 calculator.cy.js
+    📄 cypress.config.js
+  📁 tests/
+    📁 backend/
+      📁 tests/
+        📄 conftest.py
+        📁 integration/
+          📄 test_api_endpoints.py
+        📁 unit/
+          📄 test_calculation_service.py
+          📄 test_validation_schemas.py
+📁 tests/
+  📁 frontend/
+    📁 src/
+      📁 components/
+        📁 Calculator/
+          📄 CalculatorPage.test.jsx
+          📄 Display.test.jsx
+          📄 Keypad.test.jsx
+        📁 History/
+          📄 History.test.jsx
+          📄 HistoryItem.test.jsx
+        📁 common/
+          📄 Button.test.jsx
+      📁 hooks/
+        📄 useCalculator.test.js
+STATISTICS:
+--------------------
+Total files: 22
+Python files: 7
+JavaScript files: 3
+JSX files: 8
+Test files: 17
+Generated configuration files:
+- requirements.txt
+- package.json
+- README.md
+- .gitignore

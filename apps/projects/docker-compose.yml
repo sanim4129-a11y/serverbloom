@@ -1,0 +1,9 @@
+version: "3.9"
+
+services:
+  backend:
+    image: test-backend
+    container_name: test-backend-container
+    ports:
+      - "25000:25000"
+    restart: unless-stopped

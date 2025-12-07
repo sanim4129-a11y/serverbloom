@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Resource Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --danger-color: #e74c3c;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .process-table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .nav-tabs .nav-link.active {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+        }
+        
+        .btn-power {
+            background: linear-gradient(135deg, var(--danger-color), #c0392b);
+            color: white;
+            border: none;
+        }
+        
+        .system-info-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .progress {
+            height: 8px;
+            margin-top: 5px;
+        }
+        
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .application-badge {
+            font-size: 0.7rem;
+            margin-left: 5px;
+        }
+        
+        .tab-content {
+            background: white;
+            border-radius: 0 0 10px 10px;
+            padding: 1rem;
+        }
+        
+        .editable-label {
+            cursor: pointer;
+            border-bottom: 1px dashed #6c757d;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        
+        .editable-label:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .pid-label {
+            font-size: 0.8rem;
+            color: #6c757d;
+            font-family: monospace;
+        }
+        
+        .custom-label-badge {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            font-size: 0.7rem;
+        }
+        
+        .clickable-row {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .clickable-row:hover {
+            background-color: #f8f9fa !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1><i class="fas fa-tachometer-alt me-2"></i>System Resource Dashboard</h1>
+                    <p class="mb-0">Real-time monitoring and application management</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <div class="btn-group">
+                        <button class="btn btn-success" onclick="startMonitoring()">
+                            <i class="fas fa-play me-1"></i>Start Monitoring
+                        </button>
+                        <button class="btn btn-warning" onclick="stopMonitoring()">
+                            <i class="fas fa-stop me-1"></i>Stop Monitoring
+                        </button>
+                        <button class="btn btn-info" onclick="openLabelManager()">
+                            <i class="fas fa-tags me-1"></i>Manage Labels
+                        </button>
+                        <button class="btn btn-power dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fas fa-power-off me-1"></i>Power
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" onclick="powerAction('restart')">
+                                <i class="fas fa-redo me-2"></i>Restart System
+                            </a></li>
+                            <li><a class="dropdown-item text-danger" href="#" onclick="powerAction('shutdown')">
+                                <i class="fas fa-power-off me-2"></i>Shutdown System
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Connection Status -->
+    <div class="connection-status">
+        <span id="connectionStatus" class="badge bg-danger">
+            <i class="fas fa-plug me-1"></i>Disconnected
+        </span>
+    </div>
+
+    <!-- Label Manager Modal -->
+    <div class="modal fade" id="labelManagerModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-tags me-2"></i>Manage Application Labels
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="nav nav-tabs mb-3" id="labelTabs">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-bs-toggle="tab" href="#pid-labels">
+                                <i class="fas fa-fingerprint me-1"></i>PID-Specific Labels
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#process-labels">
+                                <i class="fas fa-cog me-1"></i>Process Name Labels
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- PID-Specific Labels Tab -->
+                        <div class="tab-pane fade show active" id="pid-labels">
+                            <p class="text-muted mb-3">
+                                Assign specific labels to individual processes by PID. These override process name labels.
+                            </p>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>PID</th>
+                                            <th>Process Name</th>
+                                            <th>Current Label</th>
+                                            <th>New Label</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="pidLabelsTable">
+                                        <!-- PID labels will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="mt-3">
+                                <h6>Add New PID Label</h6>
+                                <div class="row g-2">
+                                    <div class="col-md-3">
+                                        <input type="number" class="form-control" id="newPid" placeholder="PID">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="text" class="form-control" id="newPidProcessName" placeholder="Process Name" readonly>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="text" class="form-control" id="newPidLabel" placeholder="Label (e.g., Resource Monitor)">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-success w-100" onclick="addNewPidLabel()">
+                                            <i class="fas fa-plus"></i> Add
+                                        </button>
+                                    </div>
+                                </div>
+                                <small class="text-muted">Click on a running process in the table below to auto-fill PID</small>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <h6>Running Processes (Click to Select)</h6>
+                                <div class="table-responsive" style="max-height: 200px;">
+                                    <table class="table table-sm table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>PID</th>
+                                                <th>Name</th>
+                                                <th>Current Label</th>
+                                                <th>CPU %</th>
+                                                <th>Memory %</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="runningProcessesTable">
+                                            <!-- Running processes for selection -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Process Name Labels Tab -->
+                        <div class="tab-pane fade" id="process-labels">
+                            <p class="text-muted mb-3">
+                                Edit default labels for process names. These apply to all processes with matching names.
+                            </p>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Process Name</th>
+                                            <th>Current Label</th>
+                                            <th>New Label</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="processLabelsTable">
+                                        <!-- Process labels will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="mt-3">
+                                <h6>Add New Process Label</h6>
+                                <div class="row g-2">
+                                    <div class="col-md-5">
+                                        <input type="text" class="form-control" id="newProcessName" placeholder="Process name (e.g., myapp)">
+                                    </div>
+                                    <div class="col-md-5">
+                                        <input type="text" class="form-control" id="newProcessLabel" placeholder="Label (e.g., My Application)">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-success w-100" onclick="addNewProcessLabel()">
+                                            <i class="fas fa-plus"></i> Add
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="saveAllLabels()">
+                        <i class="fas fa-save me-1"></i>Save All Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <!-- System Information -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="system-info-card">
+                    <h4><i class="fas fa-microchip me-2"></i>System Information</h4>
+                    <div class="row" id="systemInfo">
+                        <!-- System info will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-time Stats -->
+        <div class="row mb-4">
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="stat-card">
+                    <div class="stat-value text-primary" id="cpuPercent">0%</div>
+                    <div class="stat-label">CPU Usage</div>
+                    <div class="progress">
+                        <div id="cpuProgress" class="progress-bar bg-primary" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="stat-card">
+                    <div class="stat-value text-success" id="memoryPercent">0%</div>
+                    <div class="stat-label">RAM Memory Usage</div>
+                    <div class="progress">
+                        <div id="memoryProgress" class="progress-bar bg-success" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="stat-card">
+                    <div class="stat-value text-info" id="diskRead">0 MB/s</div>
+                    <div class="stat-label">Disk Read</div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="stat-card">
+                    <div class="stat-value text-warning" id="diskWrite">0 MB/s</div>
+                    <div class="stat-label">Disk Write</div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="stat-card">
+                    <div class="stat-value text-danger" id="userApplications">0</div>
+                    <div class="stat-label">User Applications</div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-md-4 col-sm-6">
+                <div class="stat-card">
+                    <div class="stat-value text-secondary" id="entryProcesses">0</div>
+                    <div class="stat-label">Entry Processes</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="row mb-4">
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h5><i class="fas fa-chart-line me-2"></i>CPU & RAM Memory Usage</h5>
+                    <div id="cpuMemoryChart" style="height: 300px;"></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h5><i class="fas fa-hdd me-2"></i>Disk I/O</h5>
+                    <div id="diskIOChart" style="height: 300px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Applications and Export -->
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="process-table">
+                    <div class="card">
+                        <div class="card-header">
+                            <ul class="nav nav-tabs card-header-tabs" id="processTabs">
+                                <li class="nav-item">
+                                    <a class="nav-link active" id="applications-tab" data-bs-toggle="tab" href="#applications">
+                                        <i class="fas fa-rocket me-1"></i>Your Applications
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="all-processes-tab" data-bs-toggle="tab" href="#all-processes">
+                                        <i class="fas fa-list me-1"></i>All Processes
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="applications">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="mb-0 text-muted">Safe to manage - User deployed applications only</h6>
+                                    <div>
+                                        <button class="btn btn-sm btn-outline-info me-2" onclick="openLabelManager()">
+                                            <i class="fas fa-edit me-1"></i>Edit Labels
+                                        </button>
+                                        <button class="btn btn-sm btn-primary" onclick="refreshApplications()">
+                                            <i class="fas fa-sync-alt me-1"></i>Refresh
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="table-responsive" style="max-height: 400px;">
+                                    <table class="table table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>PID</th>
+                                                <th>Application</th>
+                                                <th>Description</th>
+                                                <th>CPU %</th>
+                                                <th>Memory %</th>
+                                                <th>Status</th>
+                                                <th>Start Time</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="applicationsTable">
+                                            <!-- User applications will be loaded here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="all-processes">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="mb-0 text-muted">View only - System processes are protected</h6>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="refreshAllProcesses()">
+                                        <i class="fas fa-sync-alt me-1"></i>Refresh
+                                    </button>
+                                </div>
+                                <div class="table-responsive" style="max-height: 400px;">
+                                    <table class="table table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>PID</th>
+                                                <th>Name</th>
+                                                <th>Type</th>
+                                                <th>CPU %</th>
+                                                <th>Memory %</th>
+                                                <th>Status</th>
+                                                <th>Start Time</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="allProcessesTable">
+                                            <!-- All processes will be loaded here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="chart-container">
+                    <h5><i class="fas fa-download me-2"></i>Export Data</h5>
+                    <div class="mb-3">
+                        <label class="form-label">Time Range</label>
+                        <select class="form-select" id="exportHours">
+                            <option value="1">Last 1 hour</option>
+                            <option value="6">Last 6 hours</option>
+                            <option value="24">Last 24 hours</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Format</label>
+                        <select class="form-select" id="exportFormat">
+                            <option value="csv">CSV</option>
+                            <option value="json">JSON</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-success w-100" onclick="exportData()">
+                        <i class="fas fa-file-export me-1"></i>Export Data
+                    </button>
+                </div>
+                
+                <div class="chart-container mt-3">
+                    <h5><i class="fas fa-chart-pie me-2"></i>Process Distribution</h5>
+                    <div id="processDistributionChart" style="height: 250px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let websocket = null;
+        let cpuMemoryChart = null;
+        let diskIOChart = null;
+        let processDistributionChart = null;
+        let userApplications = {};
+        const chartData = {
+            timestamps: [],
+            cpu: [],
+            memory: [],
+            diskRead: [],
+            diskWrite: []
+        };
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSystemInfo();
+            connectWebSocket();
+            initializeCharts();
+            loadApplications();
+            loadProcessCounts();
+            loadUserApplications();
+        });
+
+        // WebSocket connection
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws`;
+            
+            console.log('🔌 Connecting to WebSocket:', wsUrl);
+            
+            websocket = new WebSocket(wsUrl);
+            
+            websocket.onopen = function() {
+                updateConnectionStatus(true);
+                console.log('✅ WebSocket connected successfully');
+            };
+            
+            websocket.onmessage = function(event) {
+                try {
+                    const data = JSON.parse(event.data);
+                    console.log('📨 WebSocket message received:', data.type);
+                    if (data.type === 'system_stats') {
+                        updateRealTimeStats(data.data);
+                        updateCharts(data.data);
+                    }
+                } catch (error) {
+                    console.error('❌ Error parsing WebSocket message:', error);
+                }
+            };
+            
+            websocket.onclose = function(event) {
+                updateConnectionStatus(false);
+                console.log('🔌 WebSocket disconnected - reconnecting...', event.code, event.reason);
+                setTimeout(connectWebSocket, 3000);
+            };
+            
+            websocket.onerror = function(error) {
+                console.error('❌ WebSocket error:', error);
+                updateConnectionStatus(false);
+            };
+        }
+
+        function updateConnectionStatus(connected) {
+            const statusElement = document.getElementById('connectionStatus');
+            if (connected) {
+                statusElement.className = 'badge bg-success';
+                statusElement.innerHTML = '<i class="fas fa-plug me-1"></i>Connected';
+            } else {
+                statusElement.className = 'badge bg-danger';
+                statusElement.innerHTML = '<i class="fas fa-plug me-1"></i>Disconnected';
+            }
+        }
+
+        // System Information
+        async function loadSystemInfo() {
+            try {
+                const response = await fetch('/api/system/info');
+                const data = await response.json();
+                displaySystemInfo(data);
+            } catch (error) {
+                console.error('❌ Error loading system info:', error);
+            }
+        }
+
+        function displaySystemInfo(info) {
+            const container = document.getElementById('systemInfo');
+            let html = `
+                <div class="col-md-3">
+                    <strong><i class="fas fa-microchip me-1"></i>CPU:</strong><br>
+                    ${info.cpu?.cpu_type || 'Unknown'} (${info.cpu?.physical_cores || 0} cores)
+                </div>
+                <div class="col-md-3">
+                    <strong><i class="fas fa-memory me-1"></i>RAM:</strong><br>
+                    ${info.memory?.total_gb || 0} GB Total,
+                    ${info.memory?.available_gb || 0} GB Available
+                </div>
+                <div class="col-md-3">
+                    <strong><i class="fas fa-hdd me-1"></i>Disks:</strong><br>
+                    ${info.disks?.length || 0} volumes
+                </div>
+                <div class="col-md-3">
+                    <strong><i class="fas fa-desktop me-1"></i>System:</strong><br>
+                    ${info.system?.platform || 'Unknown'} ${info.system?.platform_release || ''}
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // Process counts
+        async function loadProcessCounts() {
+            try {
+                const response = await fetch('/api/process-counts');
+                const data = await response.json();
+                updateProcessCounts(data);
+            } catch (error) {
+                console.error('❌ Error loading process counts:', error);
+            }
+        }
+
+        function updateProcessCounts(counts) {
+            document.getElementById('userApplications').textContent = counts.user_applications || 0;
+            document.getElementById('entryProcesses').textContent = counts.entry_processes || 0;
+            
+            // Update process distribution chart
+            if (processDistributionChart) {
+                processDistributionChart.updateSeries([
+                    counts.user_applications || 0,
+                    counts.system_processes || 0,
+                    counts.python_processes || 0
+                ]);
+            }
+        }
+
+        // Real-time stats update
+        function updateRealTimeStats(data) {
+            document.getElementById('cpuPercent').textContent = data.cpu_percent.toFixed(1) + '%';
+            document.getElementById('memoryPercent').textContent = data.memory_percent.toFixed(1) + '%';
+            document.getElementById('diskRead').textContent = data.disk_read_mb_s.toFixed(1) + ' MB/s';
+            document.getElementById('diskWrite').textContent = data.disk_write_mb_s.toFixed(1) + ' MB/s';
+            document.getElementById('userApplications').textContent = data.user_applications || 0;
+            document.getElementById('entryProcesses').textContent = data.entry_processes || 0;
+
+            // Update progress bars
+            document.getElementById('cpuProgress').style.width = data.cpu_percent + '%';
+            document.getElementById('memoryProgress').style.width = data.memory_percent + '%';
+
+            // Update process counts
+            updateProcessCounts({
+                user_applications: data.user_applications,
+                system_processes: data.system_processes,
+                python_processes: data.python_processes,
+                entry_processes: data.entry_processes
+            });
+        }
+
+        // Chart initialization and updates
+        function initializeCharts() {
+            // CPU & RAM Memory Chart
+            cpuMemoryChart = new ApexCharts(document.querySelector("#cpuMemoryChart"), {
+                series: [
+                    { name: "CPU %", data: [] },
+                    { name: "Memory (RAM)%", data: [] }
+                ],
+                chart: { type: 'line', height: 300, animations: { enabled: false } },
+                stroke: { curve: 'smooth', width: 2 },
+                colors: ['#3498db', '#2ecc71'],
+                xaxis: { type: 'datetime' },
+                yaxis: { max: 100, min: 0 },
+                legend: { show: true }
+            });
+            cpuMemoryChart.render();
+
+            // Disk I/O Chart
+            diskIOChart = new ApexCharts(document.querySelector("#diskIOChart"), {
+                series: [
+                    { name: "Read MB/s", data: [] },
+                    { name: "Write MB/s", data: [] }
+                ],
+                chart: { type: 'line', height: 300, animations: { enabled: false } },
+                stroke: { curve: 'smooth', width: 2 },
+                colors: ['#9b59b6', '#e67e22'],
+                xaxis: { type: 'datetime' },
+                legend: { show: true }
+            });
+            diskIOChart.render();
+
+            // Process Distribution Chart
+            processDistributionChart = new ApexCharts(document.querySelector("#processDistributionChart"), {
+                series: [0, 0, 0],
+                chart: { type: 'pie', height: 250 },
+                labels: ['User Applications', 'System Processes', 'Python Processes'],
+                colors: ['#3498db', '#e74c3c', '#2ecc71'],
+                legend: { position: 'bottom' }
+            });
+            processDistributionChart.render();
+        }
+
+        function updateCharts(data) {
+            const now = new Date().getTime();
+            
+            // Keep only last 50 data points
+            if (chartData.timestamps.length > 50) {
+                chartData.timestamps.shift();
+                chartData.cpu.shift();
+                chartData.memory.shift();
+                chartData.diskRead.shift();
+                chartData.diskWrite.shift();
+            }
+            
+            chartData.timestamps.push(now);
+            chartData.cpu.push(data.cpu_percent);
+            chartData.memory.push(data.memory_percent);
+            chartData.diskRead.push(data.disk_read_mb_s);
+            chartData.diskWrite.push(data.disk_write_mb_s);
+
+            // Update CPU/Memory chart
+            cpuMemoryChart.updateSeries([
+                { name: "CPU %", data: chartData.timestamps.map((ts, i) => [ts, chartData.cpu[i]]) },
+                { name: "Memory (RAM) %", data: chartData.timestamps.map((ts, i) => [ts, chartData.memory[i]]) }
+            ]);
+
+            // Update Disk I/O chart
+            diskIOChart.updateSeries([
+                { name: "Read MB/s", data: chartData.timestamps.map((ts, i) => [ts, chartData.diskRead[i]]) },
+                { name: "Write MB/s", data: chartData.timestamps.map((ts, i) => [ts, chartData.diskWrite[i]]) }
+            ]);
+        }
+
+        // Load user applications configuration
+        async function loadUserApplications() {
+            try {
+                const response = await fetch('/api/user-applications');
+                userApplications = await response.json();
+            } catch (error) {
+                console.error('❌ Error loading user applications:', error);
+            }
+        }
+
+        // Application management
+        async function loadApplications() {
+            try {
+                const response = await fetch('/api/applications');
+                const applications = await response.json();
+                displayApplications(applications);
+            } catch (error) {
+                console.error('❌ Error loading applications:', error);
+            }
+        }
+
+        function displayApplications(applications) {
+            const tbody = document.getElementById('applicationsTable');
+            if (applications.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            <i class="fas fa-info-circle me-2"></i>
+                            No user applications found. Deploy some applications to see them here.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = applications.slice(0, 50).map(app => `
+                <tr>
+                    <td><code class="pid-label">${app.pid}</code></td>
+                    <td>
+                        ${app.name}
+                        ${app.is_system_process ? '<span class="badge bg-danger application-badge">System</span>' : ''}
+                        ${userApplications.pid_labels && userApplications.pid_labels[app.pid] ? '<span class="badge custom-label-badge application-badge">Custom</span>' : ''}
+                    </td>
+                    <td>
+                        <span class="editable-label" onclick="editApplicationLabel(${app.pid}, '${app.description.replace(/'/g, "\\'")}')" title="Click to edit label">
+                            ${app.description || 'User Application'}
+                        </span>
+                    </td>
+                    <td>${(app.cpu_percent || 0).toFixed(1)}%</td>
+                    <td>${(app.memory_percent || 0).toFixed(1)}%</td>
+                    <td><span class="badge ${getStatusBadge(app.status)}">${app.status}</span></td>
+                    <td>${app.create_time}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="controlApplication(${app.pid}, 'start')" 
+                                ${app.status === 'running' ? 'disabled' : ''}
+                                title="Start Application">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="controlApplication(${app.pid}, 'stop')"
+                                ${app.status !== 'running' ? 'disabled' : ''}
+                                title="Stop Application">
+                                <i class="fas fa-pause"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="controlApplication(${app.pid}, 'terminate')"
+                                title="Terminate Application">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // All processes view (read-only)
+        async function loadAllProcesses() {
+            try {
+                const response = await fetch('/api/processes');
+                const processes = await response.json();
+                displayAllProcesses(processes);
+            } catch (error) {
+                console.error('❌ Error loading all processes:', error);
+            }
+        }
+
+        function displayAllProcesses(processes) {
+            const tbody = document.getElementById('allProcessesTable');
+            tbody.innerHTML = processes.slice(0, 100).map(proc => `
+                <tr>
+                    <td>${proc.pid}</td>
+                    <td>${proc.name}</td>
+                    <td>
+                        ${proc.is_system_process ? 
+                            '<span class="badge bg-danger">System</span>' : 
+                            proc.is_user_application ? 
+                            '<span class="badge bg-success">User App</span>' : 
+                            '<span class="badge bg-secondary">Other</span>'
+                        }
+                    </td>
+                    <td>${(proc.cpu_percent || 0).toFixed(1)}%</td>
+                    <td>${(proc.memory_percent || 0).toFixed(1)}%</td>
+                    <td><span class="badge ${getStatusBadge(proc.status)}">${proc.status}</span></td>
+                    <td>${proc.create_time}</td>
+                </tr>
+            `).join('');
+        }
+
+        function getStatusBadge(status) {
+            switch (status) {
+                case 'running': return 'bg-success';
+                case 'sleeping': return 'bg-info';
+                case 'stopped': return 'bg-warning';
+                default: return 'bg-secondary';
+            }
+        }
+
+        async function controlApplication(pid, action) {
+            if (!confirm(`Are you sure you want to ${action} this application?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/process/${pid}/${action}`, { method: 'POST' });
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert('✅ ' + result.message);
+                    loadApplications(); // Refresh the applications list
+                } else {
+                    alert('❌ ' + result.detail);
+                }
+            } catch (error) {
+                console.error('❌ Error controlling application:', error);
+                alert('❌ Error controlling application: ' + error.message);
+            }
+        }
+
+        function refreshApplications() {
+            loadApplications();
+            loadProcessCounts();
+        }
+
+        function refreshAllProcesses() {
+            loadAllProcesses();
+            loadProcessCounts();
+        }
+
+        // Tab event listeners
+        document.getElementById('applications-tab').addEventListener('click', function() {
+            loadApplications();
+        });
+
+        document.getElementById('all-processes-tab').addEventListener('click', function() {
+            loadAllProcesses();
+        });
+
+        // Label Manager Functions
+        async function openLabelManager() {
+            await loadLabelManager();
+            const modal = new bootstrap.Modal(document.getElementById('labelManagerModal'));
+            modal.show();
+        }
+
+        async function loadLabelManager() {
+            try {
+                const response = await fetch('/api/user-applications');
+                userApplications = await response.json();
+                
+                // Load PID-specific labels
+                loadPidLabelsTable();
+                
+                // Load process name labels
+                loadProcessLabelsTable();
+                
+                // Load running processes for selection
+                loadRunningProcessesTable();
+                
+            } catch (error) {
+                console.error('❌ Error loading label manager:', error);
+            }
+        }
+
+        function loadPidLabelsTable() {
+            const table = document.getElementById('pidLabelsTable');
+            const pidLabels = userApplications.pid_labels || {};
+            
+            if (Object.keys(pidLabels).length === 0) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-3">
+                            <i class="fas fa-info-circle me-2"></i>
+                            No PID-specific labels yet. Add some to customize individual processes.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            table.innerHTML = Object.entries(pidLabels).map(([pid, label]) => `
+                <tr>
+                    <td><code class="pid-label">${pid}</code></td>
+                    <td>${getProcessNameByPid(pid) || 'Unknown'}</td>
+                    <td>${label}</td>
+                    <td>
+                        <input type="text" class="form-control form-control-sm" 
+                               value="${label}" 
+                               data-pid="${pid}"
+                               placeholder="New label">
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-danger" onclick="removePidLabel('${pid}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function loadProcessLabelsTable() {
+            const table = document.getElementById('processLabelsTable');
+            const processLabels = userApplications.process_labels || {};
+            
+            table.innerHTML = Object.entries(processLabels).map(([processName, label]) => `
+                <tr>
+                    <td><code>${processName}</code></td>
+                    <td>${label}</td>
+                    <td>
+                        <input type="text" class="form-control form-control-sm" 
+                               value="${label}" 
+                               data-process="${processName}"
+                               placeholder="New label">
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-danger" onclick="removeProcessLabel('${processName}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadRunningProcessesTable() {
+            try {
+                const response = await fetch('/api/applications');
+                const applications = await response.json();
+                
+                const table = document.getElementById('runningProcessesTable');
+                table.innerHTML = applications.slice(0, 20).map(app => `
+                    <tr class="clickable-row" onclick="selectRunningProcess(${app.pid}, '${app.name.replace(/'/g, "\\'")}', '${app.description.replace(/'/g, "\\'")}')">
+                        <td><code>${app.pid}</code></td>
+                        <td>${app.name}</td>
+                        <td>${app.description}</td>
+                        <td>${(app.cpu_percent || 0).toFixed(1)}%</td>
+                        <td>${(app.memory_percent || 0).toFixed(1)}%</td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('❌ Error loading running processes:', error);
+            }
+        }
+
+        function selectRunningProcess(pid, processName, currentLabel) {
+            document.getElementById('newPid').value = pid;
+            document.getElementById('newPidProcessName').value = processName;
+            document.getElementById('newPidLabel').value = currentLabel;
+            
+            // Highlight the selected row
+            const rows = document.querySelectorAll('#runningProcessesTable tr');
+            rows.forEach(row => row.style.backgroundColor = '');
+            event.target.closest('tr').style.backgroundColor = '#e3f2fd';
+        }
+
+        function getProcessNameByPid(pid) {
+            // This would need to be implemented by fetching current process info
+            return 'Unknown';
+        }
+
+        function addNewPidLabel() {
+            const pid = document.getElementById('newPid').value.trim();
+            const processName = document.getElementById('newPidProcessName').value.trim();
+            const label = document.getElementById('newPidLabel').value.trim();
+            
+            if (!pid || !label) {
+                alert('❌ Please enter both PID and label');
+                return;
+            }
+            
+            if (!userApplications.pid_labels) {
+                userApplications.pid_labels = {};
+            }
+            
+            if (userApplications.pid_labels[pid]) {
+                alert('❌ This PID already has a label');
+                return;
+            }
+            
+            // Add to current list and refresh
+            userApplications.pid_labels[pid] = label;
+            loadPidLabelsTable();
+            
+            // Clear inputs
+            document.getElementById('newPid').value = '';
+            document.getElementById('newPidProcessName').value = '';
+            document.getElementById('newPidLabel').value = '';
+        }
+
+        function addNewProcessLabel() {
+            const processName = document.getElementById('newProcessName').value.trim();
+            const label = document.getElementById('newProcessLabel').value.trim();
+            
+            if (!processName || !label) {
+                alert('❌ Please enter both process name and label');
+                return;
+            }
+            
+            if (!userApplications.process_labels) {
+                userApplications.process_labels = {};
+            }
+            
+            if (userApplications.process_labels[processName]) {
+                alert('❌ This process name already has a label');
+                return;
+            }
+            
+            // Add to current list and refresh
+            userApplications.process_labels[processName] = label;
+            loadProcessLabelsTable();
+            
+            // Clear inputs
+            document.getElementById('newProcessName').value = '';
+            document.getElementById('newProcessLabel').value = '';
+        }
+
+        function removePidLabel(pid) {
+            if (!confirm(`Remove label for PID ${pid}?`)) {
+                return;
+            }
+            delete userApplications.pid_labels[pid];
+            loadPidLabelsTable();
+        }
+
+        function removeProcessLabel(processName) {
+            if (!confirm(`Remove label for process "${processName}"?`)) {
+                return;
+            }
+            delete userApplications.process_labels[processName];
+            loadProcessLabelsTable();
+        }
+
+        async function saveAllLabels() {
+            try {
+                // Collect all current values from both tables
+                const pidInputs = document.querySelectorAll('#pidLabelsTable input[data-pid]');
+                pidInputs.forEach(input => {
+                    const pid = input.getAttribute('data-pid');
+                    const newLabel = input.value.trim();
+                    if (newLabel) {
+                        userApplications.pid_labels[pid] = newLabel;
+                    }
+                });
+
+                const processInputs = document.querySelectorAll('#processLabelsTable input[data-process]');
+                processInputs.forEach(input => {
+                    const processName = input.getAttribute('data-process');
+                    const newLabel = input.value.trim();
+                    if (newLabel) {
+                        userApplications.process_labels[processName] = newLabel;
+                    }
+                });
+                
+                // Save to server
+                const response = await fetch('/api/user-applications', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(userApplications)
+                });
+                
+                if (response.ok) {
+                    alert('✅ All labels saved successfully!');
+                    // Refresh applications to show new labels
+                    loadApplications();
+                } else {
+                    alert('❌ Error saving labels');
+                }
+            } catch (error) {
+                console.error('❌ Error saving labels:', error);
+                alert('❌ Error saving labels');
+            }
+        }
+
+        // Quick label edit for specific application
+        async function editApplicationLabel(pid, currentLabel) {
+            const newLabel = prompt(`Edit label for PID ${pid}:`, currentLabel);
+            if (newLabel !== null && newLabel.trim() !== '') {
+                try {
+                    const response = await fetch(`/api/process-label/${pid}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ label: newLabel.trim() })
+                    });
+                    
+                    if (response.ok) {
+                        alert('✅ Label updated successfully!');
+                        loadApplications();
+                        // Refresh label manager if open
+                        if (document.getElementById('labelManagerModal').classList.contains('show')) {
+                            loadLabelManager();
+                        }
+                    } else {
+                        alert('❌ Error updating label');
+                    }
+                } catch (error) {
+                    console.error('❌ Error updating label:', error);
+                    alert('❌ Error updating label');
+                }
+            }
+        }
+
+        // Monitoring control
+        async function startMonitoring() {
+            console.log('🔄 Starting monitoring...');
+            try {
+                const response = await fetch('/api/monitoring/start', { method: 'POST' });
+                const result = await response.json();
+                console.log('✅ Monitoring start response:', result);
+                alert('✅ ' + result.message);
+                
+                // Ensure WebSocket is connected
+                if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+                    console.log('🔄 Reconnecting WebSocket...');
+                    if (websocket) websocket.close();
+                    setTimeout(connectWebSocket, 1000);
+                }
+                
+            } catch (error) {
+                console.error('❌ Error starting monitoring:', error);
+                alert('❌ Error starting monitoring: ' + error.message);
+            }
+        }
+
+        async function stopMonitoring() {
+            try {
+                const response = await fetch('/api/monitoring/stop', { method: 'POST' });
+                const result = await response.json();
+                console.log('🛑 Monitoring stop response:', result);
+                alert('🛑 ' + result.message);
+            } catch (error) {
+                console.error('❌ Error stopping monitoring:', error);
+                alert('❌ Error stopping monitoring');
+            }
+        }
+
+        // Power actions
+        async function powerAction(action) {
+            if (!confirm(`⚠️ ARE YOU SURE you want to ${action.toUpperCase()} the system? This action cannot be undone!`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/system/power', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action })
+                });
+                const result = await response.json();
+                alert('⚠️ ' + result.message);
+            } catch (error) {
+                console.error('❌ Error performing power action:', error);
+                alert('❌ Error performing power action');
+            }
+        }
+
+        // Data export
+        async function exportData() {
+            const hours = document.getElementById('exportHours').value;
+            const format = document.getElementById('exportFormat').value;
+
+            try {
+                const response = await fetch(`/api/export/data?format=${format}&hours=${hours}`);
+                const result = await response.json();
+                
+                if (format === 'csv') {
+                    downloadFile(result.data, `system_data_${new Date().toISOString().split('T')[0]}.csv`, 'text/csv');
+                } else {
+                    downloadFile(JSON.stringify(result.data, null, 2), `system_data_${new Date().toISOString().split('T')[0]}.json`, 'application/json');
+                }
+                
+                alert('✅ Data exported successfully!');
+            } catch (error) {
+                console.error('❌ Error exporting data:', error);
+                alert('❌ Error exporting data');
+            }
+        }
+
+        function downloadFile(content, fileName, contentType) {
+            const blob = new Blob([content], { type: contentType });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

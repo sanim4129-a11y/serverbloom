@@ -1,0 +1,8 @@
+# Kill processes on port 8000
+sudo fuser -k 14000/tcp
+
+# Or use lsof
+sudo lsof -ti:8000 | xargs kill -9
+
+# Then start your new app
+python main.py
